@@ -112,7 +112,7 @@ npm run build
 | `SUPABASE_SERVICE_ROLE_KEY` | API server | Service role key (rahasia) |
 | `FONNTE_TOKEN` | API server | Token perangkat Fonnte pengirim |
 | `CRON_SECRET` | API server | Secret bebas (acak panjang) untuk mengamankan endpoint cron |
-| `APP_URL` | API server | Opsional, mis. `https://medinfo.vercel.app` untuk tautan di pesan WA |
+| `APP_URL` | API server | Domain publik aplikasi, mis. `https://medinfo.byamruu.my.id` untuk tautan di pesan WA |
 
 ## Fitur & Aturan
 
@@ -160,10 +160,10 @@ npm run build
 5. Tahap akhir (integrasi Fonnte): isi `FONNTE_TOKEN` + `CRON_SECRET`, aktifkan kembali blok `crons` di `vercel.json`, uji `?dryRun=1`, lalu uji kirim nyata.
 
 ### Custom Domain (URL profesional)
-URL deployment otomatis Vercel berbentuk `<project>-<hash>-<username>-projects.vercel.app`. Agar tampil profesional:
-1. Vercel → Project → **Settings → Domains → Add**, masukkan domain/subdomain milikmu (mis. `medinfo.domainkamu.com`).
-2. Di registrar DNS: tambahkan **CNAME** subdomain → `cname.vercel-dns.com` (atau **A** root domain → `76.76.21.21`). SSL diterbitkan otomatis oleh Vercel.
-3. Setelah domain aktif, isi `APP_URL=https://<domainmu>` di Environment Variables Vercel lalu redeploy. URL `*.vercel.app` lama otomatis dialihkan ke custom domain utama.
+URL deployment otomatis Vercel berbentuk `<project>-<hash>-<username>-projects.vercel.app`. Aplikasi ini memakai subdomain **`medinfo.byamruu.my.id`** (domain `byamruu.my.id` dikelola di Rumahweb, root domain dipakai situs lain):
+1. Vercel → Project → **Settings → Domains → Add**, masukkan `medinfo.byamruu.my.id`.
+2. Di Rumahweb (Member Area → Domain → `byamruu.my.id` → DNS Management), tambahkan record **CNAME**: Host/Name `medinfo`, Value `cname.vercel-dns.com` (atau nilai yang ditampilkan Vercel), TTL default. SSL diterbitkan otomatis oleh Vercel setelah DNS terverifikasi.
+3. Setelah domain aktif, isi `APP_URL=https://medinfo.byamruu.my.id` di Environment Variables Vercel (Production) lalu redeploy. URL `*.vercel.app` lama otomatis dialihkan ke custom domain utama.
 
 ## Skill UI (`.opencode/skills/`)
 Skill panduan desain dari GitHub untuk membantu mempercantik UI (dibaca otomatis oleh OpenCode):
