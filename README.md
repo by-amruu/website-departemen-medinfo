@@ -22,9 +22,10 @@ Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
 | 3 | Layanan hari besar, generate penugasan konten tahunan, ulang tahun otomatis | ✅ |
 | 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
 | 5 | Engine reminder WhatsApp (Fonnte) + log idempotent (kode siap; **integrasi & pengaktifan cron dikerjakan paling akhir**) | ⏳ ditunda ke akhir |
-| 6 | UI lengkap per modul, uji end-to-end dengan Supabase nyata, deploy | ⏳ berikutnya |
+| 6 | UI fungsional dasar semua modul (login, dashboard, proker, hari besar, ulang tahun, dokumentasi, anggota/import CSV, pengaturan reminder, profil) | ✅ (fungsional, belum diuji ke Supabase nyata) |
+| 7 | Uji end-to-end dengan Supabase bersama + deploy Vercel | ⏳ menunggu kredensial/akses |
 
-UI sementara masih placeholder (halaman beranda + login sederhana). Semua fungsi data tersedia sebagai service di `src/lib/services/` dan domain logic murni di `src/lib/domain/`.
+UI sengaja masih sederhana (fungsional, belum dipoles). Semua fungsi data tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`.
 
 ## Tech Stack
 

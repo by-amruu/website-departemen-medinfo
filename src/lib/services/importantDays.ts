@@ -103,27 +103,16 @@ export async function updateContentAssignment(
   ) as ContentAssignment
 
   const clean: Record<string, unknown> = { ...patch }
-  if (patch.status && patch.status !== current.status) {
-    if (!canTransitionContent(current.status, patch.status)) {
-      throw new Error(`Status tidak dapat berpindah dari ${current.status} ke ${patch.status}`)
-    }
-    // Konsistensi: memberi assignee pada status BELUM_DITUGASKAN otomatis menandai DITUGASKAN.
-    if (
-      patch.status === 'BELUM_DITUGASKAN' &&
-      (patch.assignee_id ?? current.assignee_id)
-    ) {
-      clean.status = 'DITUGASKAN'
-    }
-  } else if (
-    current.status === 'BELUM_DITUGASKAN' &&
-    (patch.assignee_id ?? current.assignee_id) &&
-    patch.status === undefined
-  ) {
-    clean.status = 'DITUGASKAN'
+  const nextAssignee = patch.assignee_id !== undefined ? patch.assignee_id : current.assignee_id
+  let nextStatus = patch.status ?? current.status
+
+  if (nextStatus !== current.status && !canTransitionContent(current.status, nextStatus)) {
+    throw new Error(`Status tidak dapat berpindah dari ${current.status} ke ${nextStatus}`)
   }
-  if (patch.assignee_id === null && patch.status === undefined) {
-    clean.status = 'BELUM_DITUGASKAN'
-  }
+  // Konsistensi: entri belum ditugaskan yang diberi penanggung jawab otomatis menjadi DITUGASKAN.
+  if (nextStatus === 'BELUM_DITUGASKAN' && nextAssignee) nextStatus = 'DITUGASKAN'
+  clean.status = nextStatus
+
   if (patch.asset_link && !isValidHttpUrl(patch.asset_link)) {
     throw new Error('Tautan aset tidak valid')
   }
