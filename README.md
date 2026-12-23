@@ -1,0 +1,146 @@
+# Website Departemen Media dan Informasi
+
+Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
+- tracking program kerja (proker BEM & Medinfo) beserta tugas dan progres,
+- penugasan konten hari besar nasional/internasional,
+- penugasan ucapan ulang tahun anggota (otomatis dari data anggota),
+- arsip tautan dokumentasi Google Drive,
+- pengingat otomatis via WhatsApp (Fonnte) untuk deadline proker, tugas, konten, dan ulang tahun.
+
+## Status Implementasi
+
+Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
+
+| Fase | Cakupan | Status |
+|---|---|---|
+| 0 | Scaffold Vue 3 + Vite + TypeScript + Tailwind, konfigurasi Vercel | ✅ |
+| 1 | Skema database + RLS + guard trigger, auth Supabase, profil, manajemen anggota, impor CSV/Excel via API | ✅ |
+| 2 | Layanan proker, tugas, riwayat update, aturan transisi status | ✅ |
+| 3 | Layanan hari besar, generate penugasan konten tahunan, ulang tahun otomatis | ✅ |
+| 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
+| 5 | Engine reminder WhatsApp (Fonnte), cron harian, log idempotent | ✅ |
+| 6 | UI lengkap per modul, uji end-to-end dengan Supabase nyata, deploy | ⏳ berikutnya |
+
+UI sementara masih placeholder (halaman beranda + login sederhana). Semua fungsi data tersedia sebagai service di `src/lib/services/` dan domain logic murni di `src/lib/domain/`.
+
+## Tech Stack
+
+- **Frontend:** Vue 3, Vite, TypeScript, Tailwind CSS v4, Pinia, Vue Router
+- **Database & Auth:** Supabase (Postgres + Supabase Auth + RLS)
+- **API serverless:** Vercel Functions (`/api`) — untuk impor anggota (service role) dan cron reminder
+- **WhatsApp Gateway:** Fonnte
+- **Scheduler:** Vercel Cron (harian 01:00 UTC = 08:00 WIB)
+- **Hosting:** Vercel (free tier) dengan repo di GitHub
+
+## Struktur Direktori
+
+```
+api/
+  _lib/supabaseAdmin.ts     # klien service role, verifikasi JWT + admin
+  _lib/fonnte.ts            # pengirim WhatsApp via Fonnte
+  members/import.ts         # POST /api/members/import (impor anggota dari CSV)
+  cron/reminders.ts         # GET/POST /api/cron/reminders (dipanggil Vercel Cron)
+src/
+  lib/domain/               # logika murni + unit test (tanpa Supabase)
+    dates.ts                # utilitas tanggal WIB, ulang tahun (29 Feb)
+    phone.ts                # normalisasi nomor WA ke 62xxxxxxxxxx
+    permissions.ts          # matriks izin (Presma = Kadep)
+    membersCsv.ts           # parser CSV/TSV + validasi baris anggota
+    workflow.ts             # transisi status proker/tugas/konten/ulang tahun
+    assignments.ts          # generate penugasan konten & ulang tahun tahunan
+    validation.ts           # validasi URL Drive & URL umum
+    reminders.ts            # perencanaan reminder (4 jenis event)
+    reminderRunner.ts       # eksekusi reminder idempotent + retry
+  lib/services/             # akses data Supabase (dipakai UI nanti)
+    profiles.ts, projects.ts, importantDays.ts, birthdays.ts,
+    driveLinks.ts, reminders.ts
+  stores/auth.ts            # sesi & profil pengguna (Pinia)
+  lib/supabase.ts           # klien Supabase (anon key)
+supabase/migrations/0001_init.sql   # skema lengkap + RLS + seed pengaturan reminder
+tests/                      # 44 unit test (Vitest)
+vercel.json                 # build, rewrite SPA, cron harian
+```
+
+## Menjalankan Lokal
+
+```bash
+npm install
+cp .env.example .env   # isi nilainya
+npm run dev            # http://localhost:5173
+npm test               # unit test
+npm run typecheck
+npm run build
+```
+
+## Setup Supabase (Produksi / Development)
+
+1. Buat project gratis di [supabase.com](https://supabase.com).
+2. Buka **SQL Editor**, jalankan isi `supabase/migrations/0001_init.sql`.
+   - Membuat semua tabel, RLS, guard trigger, trigger profil otomatis, dan seed pengaturan reminder.
+3. Di **Authentication → Providers**, pastikan Email aktif. Di **Authentication → Sign In / Providers**, matikan "Allow new users to sign up" (akun dibuat oleh admin, bukan pendaftaran bebas).
+4. Buat akun pengguna pertama lewat **Authentication → Users → Add user** (email + password, centang auto-confirm).
+   Profil otomatis dibuat dengan role `ANGGOTA`. Promosikan lewat SQL Editor:
+   ```sql
+   update public.profiles set role = 'PRESMA' where email = 'email-kamu@example.com';
+   ```
+5. Ambil kunci di **Project Settings → API**:
+   - `VITE_SUPABASE_URL` = Project URL
+   - `VITE_SUPABASE_ANON_KEY` = anon public key
+   - `SUPABASE_URL` = Project URL
+   - `SUPABASE_SERVICE_ROLE_KEY` = service_role key (RAHASIA, hanya server)
+
+## Environment Variables
+
+| Variabel | Dipakai di | Keterangan |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Frontend | URL project Supabase |
+| `VITE_SUPABASE_ANON_KEY` | Frontend | Anon key (aman diekspos) |
+| `SUPABASE_URL` | API server | URL project Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | API server | Service role key (rahasia) |
+| `FONNTE_TOKEN` | API server | Token perangkat Fonnte pengirim |
+| `CRON_SECRET` | API server | Secret bebas (acak panjang) untuk mengamankan endpoint cron |
+| `APP_URL` | API server | Opsional, mis. `https://medinfo.vercel.app` untuk tautan di pesan WA |
+
+## Fitur & Aturan
+
+### Role
+- `PRESMA` dan `KADEP`: setara (admin) — kelola anggota, proker, tugas, hari besar, ulang tahun, drive link, pengaturan reminder, lihat semua data.
+- `ANGGOTA`: lihat semua data; update status/catatan tugas miliknya; update status/tautan tugas konten & ulang tahun miliknya; tambah drive link dan kelola miliknya sendiri.
+- Aturan ditegakkan di tiga lapis: service, RLS, dan guard trigger database.
+
+### Impor Anggota dari CSV/Excel
+1. Ekspor spreadsheet ke CSV (pemisah koma atau titik koma; UTF-8).
+2. Kolom yang dikenali (tidak peka huruf besar/kecil): `nama`, `email` (wajib); `no_wa`, `tanggal_lahir`, `role` (opsional).
+   - Alias didukung: `no wa`, `whatsapp`, `no_hp`; `tgl_lahir`; `jabatan`/`peran`.
+   - Tanggal lahir: `YYYY-MM-DD`, `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`.
+   - Role: `Presma`, `Kadep`, `Anggota` (default `Anggota`).
+3. Panggil `POST /api/members/import` dengan header `Authorization: Bearer <access_token admin>` dan body `{ "csv": "...", "defaultPassword": "opsional-min-8-karakter" }`.
+   - Akun dibuat via Supabase Admin API (`email_confirm: true`), profilnya dilengkapi otomatis.
+   - Respons berisi `credentials` (email + kata sandi sementara) untuk dibagikan ke anggota dan `failures` per baris.
+   - Fungsi frontend: `importMembersCsv(csv, defaultPassword)` di `src/lib/services/profiles.ts`.
+
+### Reminder WhatsApp (Fonnte)
+- Jenis & jadwal default (H- = hari sebelum tenggat):
+  - `PROJECT_DEADLINE`: H-3, H-1, H-0 → ke pemilik proker (status bukan Selesai/Dibatalkan).
+  - `TASK_DEADLINE`: H-3, H-1, H-0 → ke assignee tugas (status bukan Selesai).
+  - `CONTENT`: H-3, H-1 → ke penanggung jawab konten, acuan `design_deadline` (fallback `post_date`), lewati yang sudah Terposting.
+  - `BIRTHDAY`: H-1, H-0 → ke penanggung jawab tugas ulang tahun (status bukan Selesai).
+- Penerima harus aktif dan memiliki nomor WA valid; jika tidak, reminder dilewati.
+- Cron Vercel memanggil `/api/cron/reminders` harian pukul 01:00 UTC (08:00 WIB) dengan header `Authorization: Bearer <CRON_SECRET>`.
+- Idempotent: kunci unik `(event_type, target_id, recipient_id, scheduled_for)`; yang sudah `TERKIRIM` dilewati, yang `GAGAL` dicoba ulang pada eksekusi berikutnya.
+- Uji coba tanpa mengirim: `GET /api/cron/reminders?dryRun=1` dengan header cron secret.
+- Catatan free tier Vercel Hobby: cron harian dapat berjalan dalam jendela sekitar satu jam dari jadwal. Kolom `send_time` pada pengaturan reminder disiapkan untuk kustomisasi bila cron dijalankan lebih sering.
+
+## Deploy (GitHub + Vercel)
+
+1. Push repo ke GitHub.
+2. Di Vercel: **Add New Project** → impor repo → framework Vite terdeteksi.
+3. Isi Environment Variables di atas (Production & Preview).
+4. Setelah deploy pertama, salin domain `*.vercel.app` ke `APP_URL` (opsional) lalu redeploy.
+5. Pastikan Fonnte sudah terhubung dengan perangkat WhatsApp pengirim (`FONNTE_TOKEN`).
+
+## Keamanan
+
+- Semua secret server (`SUPABASE_SERVICE_ROLE_KEY`, `FONNTE_TOKEN`, `CRON_SECRET`) hanya di environment Vercel, tidak pernah diberi prefix `VITE_`.
+- Endpoint impor memverifikasi JWT Supabase + role admin aktif; endpoint cron memverifikasi secret dengan perbandingan constant-time.
+- `.env` tidak di-commit (`.gitignore`).
