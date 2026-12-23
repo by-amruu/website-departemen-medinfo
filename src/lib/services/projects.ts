@@ -28,7 +28,7 @@ export interface ProjectInput {
 export async function listProjects(): Promise<Project[]> {
   return unwrap(
     await supabase
-      .from('projects')
+      .from('medinfo_projects')
       .select('*')
       .order('end_date', { ascending: true, nullsFirst: false })
       .order('created_at', { ascending: false }),
@@ -36,7 +36,7 @@ export async function listProjects(): Promise<Project[]> {
 }
 
 export async function getProject(id: string): Promise<Project> {
-  return unwrap(await supabase.from('projects').select('*').eq('id', id).single())
+  return unwrap(await supabase.from('medinfo_projects').select('*').eq('id', id).single())
 }
 
 export async function createProject(input: ProjectInput): Promise<Project> {
@@ -45,7 +45,7 @@ export async function createProject(input: ProjectInput): Promise<Project> {
   const normalized = normalizeProjectStatus(base.status ?? 'PERENCANAAN', base.progress ?? 0)
   return unwrap(
     await supabase
-      .from('projects')
+      .from('medinfo_projects')
       .insert({ ...base, ...normalized, title: input.title.trim() })
       .select('*')
       .single(),
@@ -60,12 +60,12 @@ export async function updateProject(id: string, patch: Partial<ProjectInput>): P
   const clean: Record<string, unknown> = { ...patch, ...normalized }
   if (typeof patch.title === 'string') clean.title = patch.title.trim()
   return unwrap(
-    await supabase.from('projects').update(clean).eq('id', id).select('*').single(),
+    await supabase.from('medinfo_projects').update(clean).eq('id', id).select('*').single(),
   )
 }
 
 export async function deleteProject(id: string): Promise<void> {
-  const { error } = await supabase.from('projects').delete().eq('id', id)
+  const { error } = await supabase.from('medinfo_projects').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 
@@ -83,7 +83,7 @@ export interface TaskInput {
 }
 
 export async function listTasks(projectId?: string): Promise<ProjectTask[]> {
-  let query = supabase.from('project_tasks').select('*').order('due_date', { ascending: true, nullsFirst: false })
+  let query = supabase.from('medinfo_project_tasks').select('*').order('due_date', { ascending: true, nullsFirst: false })
   if (projectId) query = query.eq('project_id', projectId)
   return unwrap(await query)
 }
@@ -91,7 +91,7 @@ export async function listTasks(projectId?: string): Promise<ProjectTask[]> {
 export async function createTask(input: TaskInput): Promise<ProjectTask> {
   return unwrap(
     await supabase
-      .from('project_tasks')
+      .from('medinfo_project_tasks')
       .insert({ ...input, title: input.title.trim() })
       .select('*')
       .single(),
@@ -99,11 +99,11 @@ export async function createTask(input: TaskInput): Promise<ProjectTask> {
 }
 
 export async function updateTask(id: string, patch: Partial<TaskInput>): Promise<ProjectTask> {
-  return unwrap(await supabase.from('project_tasks').update(patch).eq('id', id).select('*').single())
+  return unwrap(await supabase.from('medinfo_project_tasks').update(patch).eq('id', id).select('*').single())
 }
 
 export async function deleteTask(id: string): Promise<void> {
-  const { error } = await supabase.from('project_tasks').delete().eq('id', id)
+  const { error } = await supabase.from('medinfo_project_tasks').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 
@@ -114,7 +114,7 @@ export async function deleteTask(id: string): Promise<void> {
 export async function listProjectUpdates(projectId: string): Promise<ProjectUpdate[]> {
   return unwrap(
     await supabase
-      .from('project_updates')
+      .from('medinfo_project_updates')
       .select('*')
       .eq('project_id', projectId)
       .order('created_at', { ascending: false }),
@@ -129,7 +129,7 @@ export async function addProjectUpdate(
   const uid = await currentUserId()
   return unwrap(
     await supabase
-      .from('project_updates')
+      .from('medinfo_project_updates')
       .insert({
         project_id: projectId,
         user_id: uid,

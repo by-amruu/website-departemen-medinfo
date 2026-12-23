@@ -22,7 +22,7 @@ export interface DriveLinkFilter {
 }
 
 export async function listDriveLinks(filter: DriveLinkFilter = {}): Promise<DriveLink[]> {
-  let query = supabase.from('drive_links').select('*').order('created_at', { ascending: false })
+  let query = supabase.from('medinfo_drive_links').select('*').order('created_at', { ascending: false })
   if (filter.category) query = query.eq('category', filter.category)
   if (filter.projectId) query = query.eq('project_id', filter.projectId)
   if (filter.search?.trim()) {
@@ -40,7 +40,7 @@ export async function createDriveLink(input: DriveLinkInput): Promise<DriveLink>
   if (userError || !userData.user) throw new Error('Sesi tidak valid')
   return unwrap(
     await supabase
-      .from('drive_links')
+      .from('medinfo_drive_links')
       .insert({
         title: input.title.trim(),
         url: normalizeUrl(input.url),
@@ -65,10 +65,10 @@ export async function updateDriveLink(id: string, patch: Partial<DriveLinkInput>
   }
   if (typeof patch.category === 'string') clean.category = patch.category.trim() || 'UMUM'
   if (typeof patch.description === 'string') clean.description = patch.description.trim() || null
-  return unwrap(await supabase.from('drive_links').update(clean).eq('id', id).select('*').single())
+  return unwrap(await supabase.from('medinfo_drive_links').update(clean).eq('id', id).select('*').single())
 }
 
 export async function deleteDriveLink(id: string): Promise<void> {
-  const { error } = await supabase.from('drive_links').delete().eq('id', id)
+  const { error } = await supabase.from('medinfo_drive_links').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }

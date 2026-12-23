@@ -12,7 +12,7 @@ const EVENT_ORDER: ReminderEventType[] = ['PROJECT_DEADLINE', 'TASK_DEADLINE', '
 export async function listReminderSettings(): Promise<ReminderSetting[]> {
   const rows = unwrap(
     await supabase
-      .from('reminder_settings')
+      .from('medinfo_reminder_settings')
       .select('*')
       .order('event_type', { ascending: true })
       .order('days_before', { ascending: false }),
@@ -35,14 +35,14 @@ export async function updateReminderSetting(id: string, patch: ReminderSettingPa
     clean.send_time = patch.send_time
   }
   return unwrap(
-    await supabase.from('reminder_settings').update(clean).eq('id', id).select('*').single(),
+    await supabase.from('medinfo_reminder_settings').update(clean).eq('id', id).select('*').single(),
   )
 }
 
 export async function listReminderLogs(limit = 100): Promise<ReminderLog[]> {
   return unwrap(
     await supabase
-      .from('reminder_logs')
+      .from('medinfo_reminder_logs')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(limit),

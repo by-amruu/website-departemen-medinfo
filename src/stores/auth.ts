@@ -14,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function fetchProfile(userId: string): Promise<Profile | null> {
     const { data, error } = await supabase
-      .from('profiles')
+      .from('medinfo_profiles')
       .select('*')
       .eq('id', userId)
       .maybeSingle()

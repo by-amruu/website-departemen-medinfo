@@ -79,7 +79,7 @@ async function createMember(
   defaultPassword?: string,
 ): Promise<{ ok: true; credential: ImportedCredential } | { ok: false; message: string }> {
   const { data: existing } = await admin
-    .from('profiles')
+    .from('medinfo_profiles')
     .select('id')
     .eq('email', row.email)
     .maybeSingle()
@@ -91,14 +91,14 @@ async function createMember(
     email: row.email,
     password,
     email_confirm: true,
-    user_metadata: { name: row.name },
+    user_metadata: { name: row.name, medinfo_user: true },
   })
   if (createError || !created.user) {
     return { ok: false, message: `Gagal membuat akun: ${createError?.message ?? 'unknown error'}` }
   }
 
   const { error: profileError } = await admin
-    .from('profiles')
+    .from('medinfo_profiles')
     .update({
       name: row.name,
       phone_wa: row.phone_wa,

@@ -7,6 +7,9 @@ Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
 - arsip tautan dokumentasi Google Drive,
 - pengingat otomatis via WhatsApp (Fonnte) untuk deadline proker, tugas, konten, dan ulang tahun.
 
+**Repo:** https://github.com/by-amruu/website-departemen-medinfo
+**Database:** memakai project Supabase yang sama dengan project portofolio. Semua objek database diberi prefix `medinfo_` (tabel, fungsi, trigger, index, policy) agar tidak bentrok.
+
 ## Status Implementasi
 
 Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
@@ -14,11 +17,11 @@ Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
 | Fase | Cakupan | Status |
 |---|---|---|
 | 0 | Scaffold Vue 3 + Vite + TypeScript + Tailwind, konfigurasi Vercel | ✅ |
-| 1 | Skema database + RLS + guard trigger, auth Supabase, profil, manajemen anggota, impor CSV/Excel via API | ✅ |
+| 1 | Skema database `medinfo_*` + RLS + guard trigger, auth Supabase, profil, manajemen anggota, impor CSV/Excel via API | ✅ |
 | 2 | Layanan proker, tugas, riwayat update, aturan transisi status | ✅ |
 | 3 | Layanan hari besar, generate penugasan konten tahunan, ulang tahun otomatis | ✅ |
 | 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
-| 5 | Engine reminder WhatsApp (Fonnte), cron harian, log idempotent | ✅ |
+| 5 | Engine reminder WhatsApp (Fonnte) + log idempotent (kode siap; **integrasi & pengaktifan cron dikerjakan paling akhir**) | ⏳ ditunda ke akhir |
 | 6 | UI lengkap per modul, uji end-to-end dengan Supabase nyata, deploy | ⏳ berikutnya |
 
 UI sementara masih placeholder (halaman beranda + login sederhana). Semua fungsi data tersedia sebagai service di `src/lib/services/` dan domain logic murni di `src/lib/domain/`.
@@ -56,9 +59,9 @@ src/
     driveLinks.ts, reminders.ts
   stores/auth.ts            # sesi & profil pengguna (Pinia)
   lib/supabase.ts           # klien Supabase (anon key)
-supabase/migrations/0001_init.sql   # skema lengkap + RLS + seed pengaturan reminder
+supabase/migrations/0001_init.sql   # skema lengkap (prefix medinfo_) + RLS + seed pengaturan reminder
 tests/                      # 44 unit test (Vitest)
-vercel.json                 # build, rewrite SPA, cron harian
+vercel.json                 # build, rewrite SPA (cron diaktifkan saat integrasi Fonnte)
 ```
 
 ## Menjalankan Lokal
@@ -72,17 +75,22 @@ npm run typecheck
 npm run build
 ```
 
-## Setup Supabase (Produksi / Development)
+## Setup Supabase (Project Bersama Portofolio)
 
-1. Buat project gratis di [supabase.com](https://supabase.com).
+1. Buka project Supabase yang sudah ada (dipakai bersama portofolio).
 2. Buka **SQL Editor**, jalankan isi `supabase/migrations/0001_init.sql`.
-   - Membuat semua tabel, RLS, guard trigger, trigger profil otomatis, dan seed pengaturan reminder.
-3. Di **Authentication → Providers**, pastikan Email aktif. Di **Authentication → Sign In / Providers**, matikan "Allow new users to sign up" (akun dibuat oleh admin, bukan pendaftaran bebas).
-4. Buat akun pengguna pertama lewat **Authentication → Users → Add user** (email + password, centang auto-confirm).
-   Profil otomatis dibuat dengan role `ANGGOTA`. Promosikan lewat SQL Editor:
+   - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_birthday_tasks`, `medinfo_drive_links`, `medinfo_reminder_settings`, `medinfo_reminder_logs`, beserta fungsi/trigger/policy/index-nya.
+   - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo. (Tidak mengubah tabel milik portofolio.)
+3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Authentication → Sign In / Providers → Allow new users to sign up** nonaktif) agar akun hanya dibuat admin.
+4. **Akun admin pertama (bootstrap):** buat user lewat **Authentication → Users → Add user** (email + password, auto-confirm), lalu jalankan di SQL Editor:
    ```sql
-   update public.profiles set role = 'PRESMA' where email = 'email-kamu@example.com';
+   insert into public.medinfo_profiles (id, name, email, role, is_active)
+   select id, 'Nama Admin', lower(email), 'PRESMA', true
+   from auth.users
+   where email = 'email-kamu@example.com'
+   on conflict (id) do update set role = 'PRESMA', is_active = true;
    ```
+   Anggota berikutnya cukup dibuat lewat fitur impor CSV (endpoint admin) yang otomatis menandai metadata `medinfo_user`.
 5. Ambil kunci di **Project Settings → API**:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = anon public key
@@ -119,7 +127,8 @@ npm run build
    - Respons berisi `credentials` (email + kata sandi sementara) untuk dibagikan ke anggota dan `failures` per baris.
    - Fungsi frontend: `importMembersCsv(csv, defaultPassword)` di `src/lib/services/profiles.ts`.
 
-### Reminder WhatsApp (Fonnte)
+### Reminder WhatsApp (Fonnte) — dikerjakan paling akhir
+- Engine, endpoint cron, dan test sudah tersedia. **Cron belum diaktifkan di `vercel.json`**; akan diaktifkan dan diuji nyata pada tahap integrasi Fonnte paling akhir.
 - Jenis & jadwal default (H- = hari sebelum tenggat):
   - `PROJECT_DEADLINE`: H-3, H-1, H-0 → ke pemilik proker (status bukan Selesai/Dibatalkan).
   - `TASK_DEADLINE`: H-3, H-1, H-0 → ke assignee tugas (status bukan Selesai).
@@ -133,14 +142,15 @@ npm run build
 
 ## Deploy (GitHub + Vercel)
 
-1. Push repo ke GitHub.
+1. Push repo ke `https://github.com/by-amruu/website-departemen-medinfo` (branch `main`).
 2. Di Vercel: **Add New Project** → impor repo → framework Vite terdeteksi.
-3. Isi Environment Variables di atas (Production & Preview).
+3. Isi Environment Variables di atas (Production & Preview). Saat tahap fitur inti, `FONNTE_TOKEN`/`CRON_SECRET` belum wajib.
 4. Setelah deploy pertama, salin domain `*.vercel.app` ke `APP_URL` (opsional) lalu redeploy.
-5. Pastikan Fonnte sudah terhubung dengan perangkat WhatsApp pengirim (`FONNTE_TOKEN`).
+5. Tahap akhir (integrasi Fonnte): isi `FONNTE_TOKEN` + `CRON_SECRET`, aktifkan kembali blok `crons` di `vercel.json`, uji `?dryRun=1`, lalu uji kirim nyata.
 
 ## Keamanan
 
 - Semua secret server (`SUPABASE_SERVICE_ROLE_KEY`, `FONNTE_TOKEN`, `CRON_SECRET`) hanya di environment Vercel, tidak pernah diberi prefix `VITE_`.
 - Endpoint impor memverifikasi JWT Supabase + role admin aktif; endpoint cron memverifikasi secret dengan perbandingan constant-time.
+- Isolasi di Supabase bersama: objek berprefix `medinfo_`, trigger auth hanya aktif untuk metadata `medinfo_user`, RLS menolak user tanpa profil Medinfo.
 - `.env` tidak di-commit (`.gitignore`).

@@ -8,13 +8,13 @@ function unwrap<T>(result: { data: T | null; error: { message: string } | null }
 }
 
 export async function listProfiles(includeInactive = true): Promise<Profile[]> {
-  let query = supabase.from('profiles').select('*').order('name', { ascending: true })
+  let query = supabase.from('medinfo_profiles').select('*').order('name', { ascending: true })
   if (!includeInactive) query = query.eq('is_active', true)
   return unwrap(await query)
 }
 
 export async function getProfile(id: string): Promise<Profile> {
-  return unwrap(await supabase.from('profiles').select('*').eq('id', id).single())
+  return unwrap(await supabase.from('medinfo_profiles').select('*').eq('id', id).single())
 }
 
 export interface OwnProfilePatch {
@@ -42,7 +42,7 @@ export async function updateOwnProfile(userId: string, patch: OwnProfilePatch): 
     clean.birth_date = patch.birth_date || null
   }
   return unwrap(
-    await supabase.from('profiles').update(clean).eq('id', userId).select('*').single(),
+    await supabase.from('medinfo_profiles').update(clean).eq('id', userId).select('*').single(),
   )
 }
 
@@ -68,7 +68,7 @@ export async function adminUpdateMember(memberId: string, patch: AdminMemberPatc
   }
   if (patch.birth_date !== undefined) clean.birth_date = patch.birth_date || null
   return unwrap(
-    await supabase.from('profiles').update(clean).eq('id', memberId).select('*').single(),
+    await supabase.from('medinfo_profiles').update(clean).eq('id', memberId).select('*').single(),
   )
 }
 

@@ -61,15 +61,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const [settingsRes, projectsRes, tasksRes, contentRes, daysRes, birthdayRes, profilesRes] =
       await Promise.all([
-        admin.from('reminder_settings').select('event_type, days_before, enabled, send_time').eq('enabled', true),
-        admin.from('projects').select('id, title, end_date, status, owner_id').not('end_date', 'is', null),
-        admin.from('project_tasks').select('id, project_id, title, due_date, status, assignee_id').not('due_date', 'is', null),
+        admin.from('medinfo_reminder_settings').select('event_type, days_before, enabled, send_time').eq('enabled', true),
+        admin.from('medinfo_projects').select('id, title, end_date, status, owner_id').not('end_date', 'is', null),
+        admin.from('medinfo_project_tasks').select('id, project_id, title, due_date, status, assignee_id').not('due_date', 'is', null),
         admin
-          .from('content_assignments')
+          .from('medinfo_content_assignments')
           .select('id, year, important_day_id, status, assignee_id, design_deadline, post_date'),
-        admin.from('important_days').select('id, name'),
-        admin.from('birthday_tasks').select('id, year, status, assignee_id, birthday_user_id'),
-        admin.from('profiles').select('id, name, birth_date, is_active, phone_wa'),
+        admin.from('medinfo_important_days').select('id, name'),
+        admin.from('medinfo_birthday_tasks').select('id, year, status, assignee_id, birthday_user_id'),
+        admin.from('medinfo_profiles').select('id, name, birth_date, is_active, phone_wa'),
       ])
 
     assertNoError(settingsRes.error, 'pengaturan reminder')
@@ -112,7 +112,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       async getExisting(batch) {
         const map = new Map<string, ReminderLogStatus>()
         const { data, error } = await admin
-          .from('reminder_logs')
+          .from('medinfo_reminder_logs')
           .select('event_type, target_id, recipient_id, status')
           .eq('scheduled_for', today)
         if (error) throw new HttpError(500, `Gagal membaca log reminder: ${error.message}`)
@@ -131,7 +131,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       },
       async save(entry: ReminderLogEntry) {
         const { error } = await admin
-          .from('reminder_logs')
+          .from('medinfo_reminder_logs')
           .upsert(entry, { onConflict: 'event_type,target_id,recipient_id,scheduled_for' })
         if (error) throw new HttpError(500, `Gagal menyimpan log reminder: ${error.message}`)
       },

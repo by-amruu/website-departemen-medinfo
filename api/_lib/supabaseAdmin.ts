@@ -62,7 +62,7 @@ export async function requireAdmin(
   if (error || !data.user) throw new HttpError(401, 'Sesi tidak valid atau kedaluwarsa')
 
   const { data: profile, error: profileError } = await admin
-    .from('profiles')
+    .from('medinfo_profiles')
     .select('*')
     .eq('id', data.user.id)
     .maybeSingle()

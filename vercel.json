@@ -2,12 +2,6 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "crons": [
-    {
-      "path": "/api/cron/reminders",
-      "schedule": "0 1 * * *"
-    }
-  ],
   "rewrites": [
     { "source": "/((?!api/|assets/|favicon\\.ico).*)", "destination": "/index.html" }
   ]

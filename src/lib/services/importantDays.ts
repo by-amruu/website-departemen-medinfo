@@ -26,7 +26,7 @@ export interface ImportantDayInput {
 export async function listImportantDays(): Promise<ImportantDay[]> {
   return unwrap(
     await supabase
-      .from('important_days')
+      .from('medinfo_important_days')
       .select('*')
       .order('month', { ascending: true })
       .order('day', { ascending: true }),
@@ -36,7 +36,7 @@ export async function listImportantDays(): Promise<ImportantDay[]> {
 export async function createImportantDay(input: ImportantDayInput): Promise<ImportantDay> {
   return unwrap(
     await supabase
-      .from('important_days')
+      .from('medinfo_important_days')
       .insert({ ...input, name: input.name.trim() })
       .select('*')
       .single(),
@@ -46,11 +46,11 @@ export async function createImportantDay(input: ImportantDayInput): Promise<Impo
 export async function updateImportantDay(id: string, patch: Partial<ImportantDayInput>): Promise<ImportantDay> {
   const clean = { ...patch }
   if (typeof clean.name === 'string') clean.name = clean.name.trim()
-  return unwrap(await supabase.from('important_days').update(clean).eq('id', id).select('*').single())
+  return unwrap(await supabase.from('medinfo_important_days').update(clean).eq('id', id).select('*').single())
 }
 
 export async function deleteImportantDay(id: string): Promise<void> {
-  const { error } = await supabase.from('important_days').delete().eq('id', id)
+  const { error } = await supabase.from('medinfo_important_days').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 
@@ -60,8 +60,8 @@ export interface ContentAssignmentWithDay extends ContentAssignment {
 
 export async function listContentAssignments(year?: number): Promise<ContentAssignmentWithDay[]> {
   let query = supabase
-    .from('content_assignments')
-    .select('*, important_days(id, name, month, day, category)')
+    .from('medinfo_content_assignments')
+    .select('*, important_days:medinfo_important_days(id, name, month, day, category)')
     .order('post_date', { ascending: true, nullsFirst: false })
   if (year) query = query.eq('year', year)
   return unwrap(await query)
@@ -71,7 +71,7 @@ export async function listContentAssignments(year?: number): Promise<ContentAssi
 export async function generateContentAssignments(year: number): Promise<{ created: number }> {
   const days = await listImportantDays()
   const existing = unwrap(
-    await supabase.from('content_assignments').select('important_day_id').eq('year', year),
+    await supabase.from('medinfo_content_assignments').select('important_day_id').eq('year', year),
   ) as { important_day_id: string }[]
   const planned = planContentAssignments(
     days.filter((d) => d.is_recurring),
@@ -79,7 +79,7 @@ export async function generateContentAssignments(year: number): Promise<{ create
     existing.map((e) => e.important_day_id),
   )
   if (planned.length === 0) return { created: 0 }
-  const { error } = await supabase.from('content_assignments').insert(planned)
+  const { error } = await supabase.from('medinfo_content_assignments').insert(planned)
   if (error) throw new Error(error.message)
   return { created: planned.length }
 }
@@ -99,7 +99,7 @@ export async function updateContentAssignment(
   patch: ContentAssignmentPatch,
 ): Promise<ContentAssignment> {
   const current = unwrap(
-    await supabase.from('content_assignments').select('*').eq('id', id).single(),
+    await supabase.from('medinfo_content_assignments').select('*').eq('id', id).single(),
   ) as ContentAssignment
 
   const clean: Record<string, unknown> = { ...patch }
@@ -131,11 +131,11 @@ export async function updateContentAssignment(
     throw new Error('Tautan posting Instagram tidak valid')
   }
   return unwrap(
-    await supabase.from('content_assignments').update(clean).eq('id', id).select('*').single(),
+    await supabase.from('medinfo_content_assignments').update(clean).eq('id', id).select('*').single(),
   )
 }
 
 export async function deleteContentAssignment(id: string): Promise<void> {
-  const { error } = await supabase.from('content_assignments').delete().eq('id', id)
+  const { error } = await supabase.from('medinfo_content_assignments').delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
