@@ -11,8 +11,9 @@ import type {
 
 export const ROLE_LABEL: Record<Role, string> = {
   PRESMA: 'Presiden Mahasiswa',
+  WAPRESMA: 'Wakil Presiden Mahasiswa',
   KADEP: 'Kepala Departemen',
-  ANGGOTA: 'Anggota',
+  ANGGOTA: 'Anggota Medinfo',
 }
 
 export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {

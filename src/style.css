@@ -1,1 +1,5 @@
 @import "tailwindcss";
+
+/* Folder skill/agent tidak berisi kelas UI aplikasi; jangan ikut dipindai Tailwind. */
+@source not "../.opencode";
+@source not "../tests";

@@ -7,10 +7,10 @@ export interface Actor {
   is_active: boolean
 }
 
-/** Presma dan Kadep setara dalam hak kelola. */
+/** Presma, Wapresma, dan Kadep setara dalam hak kelola. */
 export function isAdmin(actor: Pick<Actor, 'role' | 'is_active'> | null | undefined): boolean {
   if (!actor || !actor.is_active) return false
-  return actor.role === 'PRESMA' || actor.role === 'KADEP'
+  return actor.role === 'PRESMA' || actor.role === 'WAPRESMA' || actor.role === 'KADEP'
 }
 
 export function canManageMembers(actor: Actor | null | undefined): boolean {

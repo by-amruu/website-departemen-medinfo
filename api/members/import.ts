@@ -29,7 +29,7 @@ function generatePassword(): string {
 /**
  * POST /api/members/import
  * Body: { csv: string, defaultPassword?: string }
- * Membuat akun auth + profil anggota dari CSV. Hanya Presma/Kadep aktif.
+ * Membuat akun auth + profil anggota dari CSV. Hanya Presma/Wapresma/Kadep aktif.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {

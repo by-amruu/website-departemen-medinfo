@@ -54,7 +54,7 @@ export interface AdminMemberPatch {
   birth_date?: string | null
 }
 
-/** Hanya Presma/Kadep (dijaga juga oleh RLS + guard trigger). */
+/** Hanya Presma/Wapresma/Kadep (dijaga juga oleh RLS + guard trigger). */
 export async function adminUpdateMember(memberId: string, patch: AdminMemberPatch): Promise<Profile> {
   const clean: Record<string, unknown> = { ...patch }
   if (patch.name !== undefined) clean.name = patch.name.trim()
@@ -70,6 +70,34 @@ export async function adminUpdateMember(memberId: string, patch: AdminMemberPatc
   return unwrap(
     await supabase.from('medinfo_profiles').update(clean).eq('id', memberId).select('*').single(),
   )
+}
+
+export interface CreateMemberPayload {
+  name: string
+  email: string
+  password: string
+  role: Role
+  phone_wa?: string | null
+  birth_date?: string | null
+}
+
+/** Memanggil endpoint server untuk mendaftarkan akun Medinfo baru (butuh sesi admin). */
+export async function createMemberAccount(payload: CreateMemberPayload): Promise<Profile> {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+  if (sessionError || !sessionData.session) throw new Error('Sesi tidak valid')
+  const response = await fetch('/api/members/create', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${sessionData.session.access_token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+  const result = (await response.json()) as { member?: Profile; error?: string }
+  if (!response.ok || !result.member) {
+    throw new Error(result.error ?? 'Gagal membuat akun anggota')
+  }
+  return result.member
 }
 
 export interface ImportApiResult {

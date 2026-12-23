@@ -1,4 +1,4 @@
-export type Role = 'PRESMA' | 'KADEP' | 'ANGGOTA'
+export type Role = 'PRESMA' | 'WAPRESMA' | 'KADEP' | 'ANGGOTA'
 
 export interface Profile {
   id: string

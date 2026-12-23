@@ -101,10 +101,15 @@ const ROLE_MAP: Record<string, Role> = {
   presma: 'PRESMA',
   'presiden mahasiswa': 'PRESMA',
   presiden: 'PRESMA',
+  wapresma: 'WAPRESMA',
+  'wakil presiden mahasiswa': 'WAPRESMA',
+  'wakil presiden': 'WAPRESMA',
+  wapres: 'WAPRESMA',
   kadep: 'KADEP',
   'kepala departemen': 'KADEP',
   kepala: 'KADEP',
   anggota: 'ANGGOTA',
+  'anggota medinfo': 'ANGGOTA',
   member: 'ANGGOTA',
 }
 

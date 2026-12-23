@@ -17,21 +17,21 @@ Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
 | Fase | Cakupan | Status |
 |---|---|---|
 | 0 | Scaffold Vue 3 + Vite + TypeScript + Tailwind, konfigurasi Vercel | ✅ |
-| 1 | Skema database `medinfo_*` + RLS + guard trigger, auth Supabase, profil, manajemen anggota, impor CSV/Excel via API | ✅ |
+| 1 | Skema database `medinfo_*` + RLS + guard trigger, auth Supabase, profil, manajemen akun anggota (form tambah akun + impor CSV/Excel via API) | ✅ |
 | 2 | Layanan proker, tugas, riwayat update, aturan transisi status | ✅ |
-| 3 | Layanan hari besar, generate penugasan konten tahunan, ulang tahun otomatis | ✅ |
+| 3 | Layanan hari besar & ulang tahun otomatis | ✅ |
 | 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
 | 5 | Engine reminder WhatsApp (Fonnte) + log idempotent (kode siap; **integrasi & pengaktifan cron dikerjakan paling akhir**) | ⏳ ditunda ke akhir |
-| 6 | UI fungsional dasar semua modul (login, dashboard, proker, hari besar, ulang tahun, dokumentasi, anggota/import CSV, pengaturan reminder, profil) | ✅ (fungsional, belum diuji ke Supabase nyata) |
-| 7 | Uji end-to-end dengan Supabase bersama + deploy Vercel | ⏳ menunggu kredensial/akses |
+| 6 | UI fungsional semua modul (login, dashboard, proker, hari besar, ulang tahun + impor CSV, dokumentasi, anggota/akun, pengaturan reminder, profil) | ✅ (fungsional, belum diuji end-to-end ke Supabase nyata) |
+| 7 | Uji end-to-end dengan Supabase bersama + deploy Vercel (+ custom domain) | ⏳ menunggu kredensial/akses |
 
-UI sengaja masih sederhana (fungsional, belum dipoles). Semua fungsi data tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`.
+UI fungsional (belum dipoles). Semua fungsi data tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`. Skill desain UI (lihat bagian Skill UI) tersimpan di `.opencode/skills/`.
 
 ## Tech Stack
 
 - **Frontend:** Vue 3, Vite, TypeScript, Tailwind CSS v4, Pinia, Vue Router
 - **Database & Auth:** Supabase (Postgres + Supabase Auth + RLS)
-- **API serverless:** Vercel Functions (`/api`) — untuk impor anggota (service role) dan cron reminder
+- **API serverless:** Vercel Functions (`/api`) — untuk pendaftaran akun & impor anggota (service role) dan cron reminder
 - **WhatsApp Gateway:** Fonnte
 - **Scheduler:** Vercel Cron (harian 01:00 UTC = 08:00 WIB)
 - **Hosting:** Vercel (free tier) dengan repo di GitHub
@@ -42,13 +42,14 @@ UI sengaja masih sederhana (fungsional, belum dipoles). Semua fungsi data tersed
 api/
   _lib/supabaseAdmin.ts     # klien service role, verifikasi JWT + admin
   _lib/fonnte.ts            # pengirim WhatsApp via Fonnte
+  members/create.ts         # POST /api/members/create (daftarkan akun Medinfo baru)
   members/import.ts         # POST /api/members/import (impor anggota dari CSV)
   cron/reminders.ts         # GET/POST /api/cron/reminders (dipanggil Vercel Cron)
 src/
   lib/domain/               # logika murni + unit test (tanpa Supabase)
     dates.ts                # utilitas tanggal WIB, ulang tahun (29 Feb)
     phone.ts                # normalisasi nomor WA ke 62xxxxxxxxxx
-    permissions.ts          # matriks izin (Presma = Kadep)
+    permissions.ts          # matriks izin (Presma/Wapresma/Kadep = admin)
     membersCsv.ts           # parser CSV/TSV + validasi baris anggota
     workflow.ts             # transisi status proker/tugas/konten/ulang tahun
     assignments.ts          # generate penugasan konten & ulang tahun tahunan
@@ -60,8 +61,10 @@ src/
     driveLinks.ts, reminders.ts
   stores/auth.ts            # sesi & profil pengguna (Pinia)
   lib/supabase.ts           # klien Supabase (anon key)
-supabase/migrations/0001_init.sql   # skema lengkap (prefix medinfo_) + RLS + seed pengaturan reminder
-tests/                      # 44 unit test (Vitest)
+supabase/migrations/0001_init.sql         # skema lengkap (prefix medinfo_) + RLS + seed pengaturan reminder
+supabase/migrations/0002_wapresma_role.sql # tambah role WAPRESMA (admin) + update helper medinfo_is_admin()
+.opencode/skills/          # skill desain UI: frontend-design, ui-ux-pro-max, design-taste-frontend
+tests/                      # 45 unit test (Vitest)
 vercel.json                 # build, rewrite SPA (cron diaktifkan saat integrasi Fonnte)
 ```
 
@@ -79,8 +82,9 @@ npm run build
 ## Setup Supabase (Project Bersama Portofolio)
 
 1. Buka project Supabase yang sudah ada (dipakai bersama portofolio).
-2. Buka **SQL Editor**, jalankan isi `supabase/migrations/0001_init.sql`.
+2. Buka **SQL Editor**, jalankan `supabase/migrations/0001_init.sql` lalu `supabase/migrations/0002_wapresma_role.sql`.
    - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_birthday_tasks`, `medinfo_drive_links`, `medinfo_reminder_settings`, `medinfo_reminder_logs`, beserta fungsi/trigger/policy/index-nya.
+   - `0002_wapresma_role.sql` menambahkan role `WAPRESMA` dan menyetarakannya dengan Presma/Kadep sebagai admin.
    - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo. (Tidak mengubah tabel milik portofolio.)
 3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Authentication → Sign In / Providers → Allow new users to sign up** nonaktif) agar akun hanya dibuat admin.
 4. **Akun admin pertama (bootstrap):** buat user lewat **Authentication → Users → Add user** (email + password, auto-confirm), lalu jalankan di SQL Editor:
@@ -91,7 +95,7 @@ npm run build
    where email = 'email-kamu@example.com'
    on conflict (id) do update set role = 'PRESMA', is_active = true;
    ```
-   Anggota berikutnya cukup dibuat lewat fitur impor CSV (endpoint admin) yang otomatis menandai metadata `medinfo_user`.
+   Anggota berikutnya (Presma, Wapresma, Kadep, Anggota Medinfo) didaftarkan lewat halaman **Anggota** (tombol "Buat akun") atau impor CSV di halaman **Ulang Tahun** — keduanya lewat endpoint admin yang otomatis menandai metadata `medinfo_user`.
 5. Ambil kunci di **Project Settings → API**:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = anon public key
@@ -113,16 +117,22 @@ npm run build
 ## Fitur & Aturan
 
 ### Role
-- `PRESMA` dan `KADEP`: setara (admin) — kelola anggota, proker, tugas, hari besar, ulang tahun, drive link, pengaturan reminder, lihat semua data.
-- `ANGGOTA`: lihat semua data; update status/catatan tugas miliknya; update status/tautan tugas konten & ulang tahun miliknya; tambah drive link dan kelola miliknya sendiri.
+- `PRESMA`, `WAPRESMA`, dan `KADEP`: setara (admin) — kelola anggota/akun, proker, tugas, hari besar, ulang tahun, drive link, pengaturan reminder, lihat semua data.
+- `ANGGOTA` (Anggota Medinfo): lihat semua data; update status/catatan tugas miliknya; update status/tautan tugas konten & ulang tahun miliknya; tambah drive link dan kelola miliknya sendiri.
 - Aturan ditegakkan di tiga lapis: service, RLS, dan guard trigger database.
 
-### Impor Anggota dari CSV/Excel
+### Anggota / Akun Medinfo
+- Halaman **Anggota** (khusus admin) dipakai untuk mendaftarkan semua orang yang masuk Medinfo (Presiden Mahasiswa, Wakil Presiden Mahasiswa, Kepala Departemen, Anggota Medinfo) lewat form **"+ Tambah akun"** (nama, email, No WA, tanggal lahir, role, kata sandi awal) dan mengubah data/role/status aktif.
+- Endpoint: `POST /api/members/create` dengan body `{ name, email, password, role, phone_wa?, birth_date? }` dan header `Authorization: Bearer <access_token admin>`; fungsi frontend: `createMemberAccount(payload)` di `src/lib/services/profiles.ts`.
+- Halaman **Ulang Tahun** memuat fitur **impor CSV/Excel** untuk menambahkan akun + data ulang tahun sekaligus.
+- Halaman **Hari Besar** kini hanya berisi daftar hari besar + tambah/hapus. Data penugasan konten (`medinfo_content_assignments`), service, dan aturan reminder `CONTENT` tetap disimpan untuk pengembangan berikutnya.
+
+### Impor Anggota dari CSV/Excel (di halaman Ulang Tahun)
 1. Ekspor spreadsheet ke CSV (pemisah koma atau titik koma; UTF-8).
 2. Kolom yang dikenali (tidak peka huruf besar/kecil): `nama`, `email` (wajib); `no_wa`, `tanggal_lahir`, `role` (opsional).
    - Alias didukung: `no wa`, `whatsapp`, `no_hp`; `tgl_lahir`; `jabatan`/`peran`.
    - Tanggal lahir: `YYYY-MM-DD`, `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`.
-   - Role: `Presma`, `Kadep`, `Anggota` (default `Anggota`).
+   - Role: `Presma`, `Wapresma`, `Kadep`, `Anggota` (default `Anggota`).
 3. Panggil `POST /api/members/import` dengan header `Authorization: Bearer <access_token admin>` dan body `{ "csv": "...", "defaultPassword": "opsional-min-8-karakter" }`.
    - Akun dibuat via Supabase Admin API (`email_confirm: true`), profilnya dilengkapi otomatis.
    - Respons berisi `credentials` (email + kata sandi sementara) untuk dibagikan ke anggota dan `failures` per baris.
@@ -148,6 +158,20 @@ npm run build
 3. Isi Environment Variables di atas (Production & Preview). Saat tahap fitur inti, `FONNTE_TOKEN`/`CRON_SECRET` belum wajib.
 4. Setelah deploy pertama, salin domain `*.vercel.app` ke `APP_URL` (opsional) lalu redeploy.
 5. Tahap akhir (integrasi Fonnte): isi `FONNTE_TOKEN` + `CRON_SECRET`, aktifkan kembali blok `crons` di `vercel.json`, uji `?dryRun=1`, lalu uji kirim nyata.
+
+### Custom Domain (URL profesional)
+URL deployment otomatis Vercel berbentuk `<project>-<hash>-<username>-projects.vercel.app`. Agar tampil profesional:
+1. Vercel → Project → **Settings → Domains → Add**, masukkan domain/subdomain milikmu (mis. `medinfo.domainkamu.com`).
+2. Di registrar DNS: tambahkan **CNAME** subdomain → `cname.vercel-dns.com` (atau **A** root domain → `76.76.21.21`). SSL diterbitkan otomatis oleh Vercel.
+3. Setelah domain aktif, isi `APP_URL=https://<domainmu>` di Environment Variables Vercel lalu redeploy. URL `*.vercel.app` lama otomatis dialihkan ke custom domain utama.
+
+## Skill UI (`.opencode/skills/`)
+Skill panduan desain dari GitHub untuk membantu mempercantik UI (dibaca otomatis oleh OpenCode):
+- `frontend-design` — [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+- `ui-ux-pro-max` — [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (butuh Python 3 untuk `scripts/search.py`)
+- `design-taste-frontend` — [leonxlnx/taste-skill](https://github.com/leonxlnx/taste-skill) (folder `assets/` tidak disertakan karena terlalu besar)
+
+Cara pakai: panggil lewat tool `skill` atau mention `@frontend-design` / `@ui-ux-pro-max` / `@design-taste-frontend` saat meminta perubahan UI. Tailwind dikonfigurasi (`@source not "../.opencode"` di `src/style.css`) agar file skill tidak ikut dipindai saat build.
 
 ## Keamanan
 

@@ -70,6 +70,6 @@ export async function requireAdmin(
   if (!profile) throw new HttpError(403, 'Profil tidak ditemukan')
 
   const p = profile as Profile
-  if (!isAdmin(p)) throw new HttpError(403, 'Hanya Presma/Kadep aktif yang dapat melakukan aksi ini')
+  if (!isAdmin(p)) throw new HttpError(403, 'Hanya Presma/Wapresma/Kadep aktif yang dapat melakukan aksi ini')
   return p
 }

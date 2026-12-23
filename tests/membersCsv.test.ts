@@ -44,6 +44,18 @@ describe('parseMembersCsv', () => {
     expect(result.rows[0]!.role).toBe('ANGGOTA')
   })
 
+  it('mengenali role Wapresma dan variasinya', () => {
+    const csv = [
+      'nama,email,role',
+      'A,a@example.com,Wapresma',
+      'B,b@example.com,Wakil Presiden Mahasiswa',
+      'C,c@example.com,Anggota Medinfo',
+    ].join('\n')
+    const result = parseMembersCsv(csv)
+    expect(result.errors).toEqual([])
+    expect(result.rows.map((r) => r.role)).toEqual(['WAPRESMA', 'WAPRESMA', 'ANGGOTA'])
+  })
+
   it('melaporkan error per baris tanpa menggagalkan baris lain', () => {
     const csv = [
       'nama,email,no_wa,tanggal_lahir,role',
