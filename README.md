@@ -138,8 +138,8 @@ npm run build
 - Tampilan: tombol **ikon bulat** di kanan judul Dashboard dengan badge angka + keterangan `N notifikasi`; klik membuka daftar notifikasi dengan tautan ke modul terkait.
 
 ### Toast (semua feedback aksi)
-- Semua aksi tambah/simpan/hapus/selesai/login memberi feedback lewat **toast pop-up** (`src/components/ToastHost.vue`), bukan `alert`/`confirm` browser.
-- Aksi hapus memunculkan **toast konfirmasi** dengan tombol "Ya, hapus" dan "Batal"; sukses/gagal muncul sebagai toast setelah aksi dijalankan.
+- Semua aksi tambah/simpan/hapus/selesai/login memberi feedback lewat toast (`src/components/ToastHost.vue`), bukan `alert`/`confirm` browser.
+- Aksi hapus memunculkan **pop-up konfirmasi di tengah layar** dengan tombol "Ya, hapus" dan "Batal"; respon sukses/gagal/info muncul di **pojok kanan bawah** dan hilang otomatis.
 
 ## Deploy (GitHub + Vercel)
 
