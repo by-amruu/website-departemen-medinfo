@@ -1,5 +1,5 @@
 import type {
-  BirthdayTaskStatus,
+  BemPosition,
   ContentStatus,
   DayCategory,
   Priority,
@@ -14,6 +14,13 @@ export const ROLE_LABEL: Record<Role, string> = {
   WAPRESMA: 'Wakil Presiden Mahasiswa',
   KADEP: 'Kepala Departemen',
   ANGGOTA: 'Anggota Medinfo',
+}
+
+export const BEM_POSITION_LABEL: Record<BemPosition, string> = {
+  PRESMA: 'Presiden Mahasiswa',
+  WAPRESMA: 'Wakil Presiden Mahasiswa',
+  KADEP: 'Kepala Departemen',
+  ANGGOTA: 'Anggota BEM',
 }
 
 export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
@@ -54,10 +61,4 @@ export const CONTENT_STATUS_LABEL: Record<ContentStatus, string> = {
   REVIEW: 'Review',
   SIAP_POSTING: 'Siap Posting',
   TERPOSTING: 'Terposting',
-}
-
-export const BIRTHDAY_STATUS_LABEL: Record<BirthdayTaskStatus, string> = {
-  DITUGASKAN: 'Ditugaskan',
-  PROSES: 'Proses',
-  SELESAI: 'Selesai',
 }

@@ -1,9 +1,4 @@
-import type {
-  BirthdayTaskStatus,
-  ContentStatus,
-  ProjectStatus,
-  TaskStatus,
-} from '../types'
+import type { ContentStatus, ProjectStatus, TaskStatus } from '../types'
 
 /** Transisi status proker yang diizinkan. */
 export const PROJECT_TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
@@ -59,16 +54,6 @@ export const CONTENT_TRANSITIONS: Record<ContentStatus, ContentStatus[]> = {
 
 export function canTransitionContent(from: ContentStatus, to: ContentStatus): boolean {
   return from === to || CONTENT_TRANSITIONS[from].includes(to)
-}
-
-export const BIRTHDAY_TRANSITIONS: Record<BirthdayTaskStatus, BirthdayTaskStatus[]> = {
-  DITUGASKAN: ['PROSES', 'SELESAI'],
-  PROSES: ['SELESAI', 'DITUGASKAN'],
-  SELESAI: ['PROSES'],
-}
-
-export function canTransitionBirthday(from: BirthdayTaskStatus, to: BirthdayTaskStatus): boolean {
-  return from === to || BIRTHDAY_TRANSITIONS[from].includes(to)
 }
 
 /** Ringkasan progres dari checklist tugas: persentase tugas SELESAI. */

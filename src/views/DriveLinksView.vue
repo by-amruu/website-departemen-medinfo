@@ -10,12 +10,12 @@ import {
 import { listProjects } from '@/lib/services/projects'
 import { canEditDriveLink } from '@/lib/domain/permissions'
 import { errorMessage } from '@/lib/ui'
+import { toastConfirm, toastError, toastSuccess } from '@/lib/toast'
 import type { DriveLink, Project } from '@/lib/types'
 
 const auth = useAuthStore()
 const loading = ref(true)
 const error = ref('')
-const message = ref('')
 
 const links = ref<DriveLink[]>([])
 const projects = ref<Project[]>([])
@@ -44,13 +44,11 @@ async function load() {
 }
 
 async function run(action: () => Promise<void>, successMessage?: string) {
-  error.value = ''
-  message.value = ''
   try {
     await action()
-    if (successMessage) message.value = successMessage
+    if (successMessage) toastSuccess(successMessage)
   } catch (e) {
-    error.value = errorMessage(e)
+    toastError(errorMessage(e))
   }
 }
 
@@ -98,11 +96,15 @@ function saveEdit(id: string) {
 }
 
 function remove(link: DriveLink) {
-  if (!confirm(`Hapus tautan "${link.title}"?`)) return
-  return run(async () => {
-    await deleteDriveLink(link.id)
-    await load()
-  }, 'Tautan dokumentasi dihapus.')
+  toastConfirm({
+    title: 'Hapus tautan dokumentasi?',
+    message: `Tautan "${link.title}" akan dihapus.`,
+    onConfirm: async () => {
+      await deleteDriveLink(link.id)
+      await load()
+      toastSuccess('Tautan dokumentasi dihapus.')
+    },
+  })
 }
 
 function projectTitle(id: string | null): string {
@@ -117,7 +119,6 @@ onMounted(load)
     <h1 class="text-xl font-semibold">Dokumentasi Google Drive</h1>
 
     <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
-    <p v-if="message" class="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-700">{{ message }}</p>
 
     <form class="flex flex-wrap items-end gap-2 rounded border bg-white p-3 text-sm" @submit.prevent="load">
       <label>Kategori <input v-model="filterCategory" placeholder="mis. RAPAT" class="ml-1 rounded border px-2 py-1" /></label>

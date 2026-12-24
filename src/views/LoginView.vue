@@ -4,20 +4,19 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { errorMessage } from '@/lib/ui'
+import { toastError } from '@/lib/toast'
 
 const auth = useAuthStore()
 const router = useRouter()
 const email = ref('')
 const password = ref('')
-const error = ref('')
 
 async function submit() {
-  error.value = ''
   try {
     await auth.signIn(email.value, password.value)
     await router.push('/')
   } catch (e) {
-    error.value = errorMessage(e)
+    toastError(errorMessage(e))
   }
 }
 </script>
@@ -32,8 +31,7 @@ async function submit() {
       <input v-model="email" type="email" required placeholder="Email" class="block w-full rounded border px-2 py-1" />
       <input v-model="password" type="password" required placeholder="Kata sandi" class="block w-full rounded border px-2 py-1" />
       <button type="submit" :disabled="auth.loading" class="rounded bg-gray-900 px-3 py-1 text-white disabled:opacity-50">Masuk</button>
-      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
     </form>
-    <p class="text-xs text-gray-500">Akun dibuat oleh Presma/Kadep. Hubungi pengurus jika belum punya akun.</p>
+    <p class="text-xs text-gray-500">Akun login dikelola admin lewat script <code>npm run admin:create</code>.</p>
   </main>
 </template>

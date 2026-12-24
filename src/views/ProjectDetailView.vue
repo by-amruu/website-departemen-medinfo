@@ -24,6 +24,7 @@ import {
 } from '@/lib/labels'
 import { wibToday } from '@/lib/domain/dates'
 import { errorMessage } from '@/lib/ui'
+import { toastConfirm, toastError, toastSuccess } from '@/lib/toast'
 import type {
   Priority,
   Profile,
@@ -42,7 +43,6 @@ const projectId = computed(() => String(route.params.id))
 
 const loading = ref(true)
 const error = ref('')
-const message = ref('')
 
 const project = ref<Project | null>(null)
 const members = ref<Profile[]>([])
@@ -134,13 +134,11 @@ async function load() {
 }
 
 async function run(action: () => Promise<void>, successMessage?: string) {
-  error.value = ''
-  message.value = ''
   try {
     await action()
-    if (successMessage) message.value = successMessage
+    if (successMessage) toastSuccess(successMessage)
   } catch (e) {
-    error.value = errorMessage(e)
+    toastError(errorMessage(e))
   }
 }
 
@@ -162,10 +160,14 @@ function saveProject() {
 }
 
 function removeProject() {
-  if (!confirm('Hapus proker beserta semua tugas dan riwayatnya?')) return
-  return run(async () => {
-    await deleteProject(projectId.value)
-    await router.push('/proker')
+  toastConfirm({
+    title: 'Hapus proker?',
+    message: 'Proker beserta semua tugas dan riwayatnya akan dihapus.',
+    onConfirm: async () => {
+      await deleteProject(projectId.value)
+      await router.push('/proker')
+      toastSuccess('Proker dihapus.')
+    },
   })
 }
 
@@ -212,11 +214,15 @@ function completeTask(task: ProjectTask) {
 }
 
 function removeTask(id: string) {
-  if (!confirm('Hapus tugas ini?')) return
-  return run(async () => {
-    await deleteTask(id)
-    await load()
-  }, 'Tugas dihapus.')
+  toastConfirm({
+    title: 'Hapus tugas?',
+    message: 'Tugas ini akan dihapus dari proker.',
+    onConfirm: async () => {
+      await deleteTask(id)
+      await load()
+      toastSuccess('Tugas dihapus.')
+    },
+  })
 }
 
 function addUpdate() {
@@ -246,7 +252,6 @@ onMounted(load)
     </div>
 
     <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
-    <p v-if="message" class="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-700">{{ message }}</p>
     <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
 
     <template v-else-if="project">

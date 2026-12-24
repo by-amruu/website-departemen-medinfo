@@ -2,70 +2,67 @@
 
 Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
 - tracking program kerja (proker BEM & Medinfo) beserta tugas dan progres,
-- penugasan konten hari besar nasional/internasional,
-- penugasan ucapan ulang tahun anggota (otomatis dari data anggota),
+- daftar hari besar nasional/internasional (tambah/hapus),
+- katalog anggota BEM untuk ulang tahun & desain ucapan (nama lengkap, tanggal + bulan lahir, jabatan),
 - arsip tautan dokumentasi Google Drive,
-- pengingat otomatis via WhatsApp (Fonnte) untuk deadline proker, tugas, konten, dan ulang tahun.
+- notifikasi pengingat di Dashboard (deadline proker, deadline tugas, ulang tahun anggota BEM).
 
 **Repo:** https://github.com/by-amruu/website-departemen-medinfo
 **Database:** memakai project Supabase yang sama dengan project portofolio. Semua objek database diberi prefix `medinfo_` (tabel, fungsi, trigger, index, policy) agar tidak bentrok.
 
 ## Status Implementasi
 
-Tahap fungsional (backend/data layer) sudah berjalan dan teruji:
-
 | Fase | Cakupan | Status |
 |---|---|---|
 | 0 | Scaffold Vue 3 + Vite + TypeScript + Tailwind, konfigurasi Vercel | ✅ |
-| 1 | Skema database `medinfo_*` + RLS + guard trigger, auth Supabase, profil, manajemen akun anggota (form tambah akun + impor CSV/Excel via API) | ✅ |
+| 1 | Skema database `medinfo_*` + RLS + guard trigger, auth Supabase, peran admin (akun login dikelola lewat script `admin:create`) | ✅ |
 | 2 | Layanan proker, tugas, riwayat update, aturan transisi status | ✅ |
-| 3 | Layanan hari besar & ulang tahun otomatis | ✅ |
+| 3 | Layanan hari besar & katalog Anggota BEM (urutan otomatis dari ulang tahun terdekat) | ✅ |
 | 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
-| 5 | Engine reminder WhatsApp (Fonnte) + log idempotent (kode siap; **integrasi & pengaktifan cron dikerjakan paling akhir**) | ⏳ ditunda ke akhir |
-| 6 | UI fungsional semua modul (login, dashboard, proker, hari besar, ulang tahun + impor CSV, dokumentasi, anggota/akun, pengaturan reminder, profil) | ✅ (fungsional, belum diuji end-to-end ke Supabase nyata) |
-| 7 | Uji end-to-end dengan Supabase bersama + deploy Vercel (+ custom domain) | ⏳ menunggu kredensial/akses |
+| 5 | Notifikasi Dashboard (ikon bulat + jumlah notif) + toast global untuk semua feedback aksi | ✅ |
+| 6 | UI fungsional semua modul (login, dashboard, proker, hari besar, ulang tahun, dokumentasi, anggota BEM, profil) | ✅ (fungsional, belum dipoles) |
+| 7 | Uji end-to-end dengan Supabase nyata + deploy Vercel (+ custom domain) | ⏳ |
 
-UI fungsional (belum dipoles). Semua fungsi data tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`. Skill desain UI (lihat bagian Skill UI) tersimpan di `.opencode/skills/`.
+Tidak ada integrasi WhatsApp (Fonnte), cron, impor CSV, atau kelola akun lewat UI. Semua objek di atas tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`. Skill desain UI tersimpan di `.opencode/skills/`.
 
 ## Tech Stack
 
 - **Frontend:** Vue 3, Vite, TypeScript, Tailwind CSS v4, Pinia, Vue Router
 - **Database & Auth:** Supabase (Postgres + Supabase Auth + RLS)
-- **API serverless:** Vercel Functions (`/api`) — untuk pendaftaran akun & impor anggota (service role) dan cron reminder
-- **WhatsApp Gateway:** Fonnte
-- **Scheduler:** Vercel Cron (harian 01:00 UTC = 08:00 WIB)
-- **Hosting:** Vercel (free tier) dengan repo di GitHub
+- **Hosting:** Vercel (free tier) dengan repo di GitHub — hanya frontend statis, tanpa Vercel Functions
 
 ## Struktur Direktori
 
 ```
-api/
-  _lib/supabaseAdmin.ts     # klien service role, verifikasi JWT + admin
-  _lib/fonnte.ts            # pengirim WhatsApp via Fonnte
-  members/create.ts         # POST /api/members/create (daftarkan akun Medinfo baru)
-  members/import.ts         # POST /api/members/import (impor anggota dari CSV)
-  cron/reminders.ts         # GET/POST /api/cron/reminders (dipanggil Vercel Cron)
+scripts/
+  create-admin.mjs          # npm run admin:create (bootstrap/promosi akun admin via service role)
+supabase/migrations/
+  0001_init.sql                       # skema awal (prefix medinfo_) + RLS + guard trigger
+  0002_wapresma_role.sql              # tambah role WAPRESMA (admin)
+  0003_bem_members_and_cleanup.sql    # katalog medinfo_bem_members + hapus tabel reminder WA/tugas ultah lama
 src/
-  lib/domain/               # logika murni + unit test (tanpa Supabase)
-    dates.ts                # utilitas tanggal WIB, ulang tahun (29 Feb)
-    phone.ts                # normalisasi nomor WA ke 62xxxxxxxxxx
-    permissions.ts          # matriks izin (Presma/Wapresma/Kadep = admin)
-    membersCsv.ts           # parser CSV/TSV + validasi baris anggota
-    workflow.ts             # transisi status proker/tugas/konten/ulang tahun
-    assignments.ts          # generate penugasan konten & ulang tahun tahunan
-    validation.ts           # validasi URL Drive & URL umum
-    reminders.ts            # perencanaan reminder (4 jenis event)
-    reminderRunner.ts       # eksekusi reminder idempotent + retry
-  lib/services/             # akses data Supabase (dipakai UI nanti)
-    profiles.ts, projects.ts, importantDays.ts, birthdays.ts,
-    driveLinks.ts, reminders.ts
+  components/ToastHost.vue  # host toast global (sukses/gagal/konfirmasi)
+  lib/
+    toast.ts                # toastSuccess, toastError, toastInfo, toastConfirm
+    ui.ts                   # errorMessage
+    types.ts, labels.ts     # tipe & label (Role, BemPosition, dll.)
+    supabase.ts             # klien Supabase (anon key)
+    domain/                 # logika murni + unit test (tanpa Supabase)
+      dates.ts              # utilitas tanggal WIB, tanggal+bulan lahir (29 Feb), nextBirthday
+      bemBirthdays.ts       # urutan otomatis ulang tahun BEM berdasarkan kedekatan dari hari ini
+      dashboardNotifications.ts # notifikasi Dashboard (H-3/H-1/H-0, H-1/H-0 ultah)
+      permissions.ts        # matriks izin (Presma/Wapresma/Kadep = admin)
+      workflow.ts           # transisi status proker/tugas/konten
+      assignments.ts        # perencanaan penugasan konten tahunan
+      validation.ts         # validasi URL Drive & URL umum
+    services/               # akses data Supabase
+      profiles.ts, projects.ts, importantDays.ts,
+      bemMembers.ts, driveLinks.ts
   stores/auth.ts            # sesi & profil pengguna (Pinia)
-  lib/supabase.ts           # klien Supabase (anon key)
-supabase/migrations/0001_init.sql         # skema lengkap (prefix medinfo_) + RLS + seed pengaturan reminder
-supabase/migrations/0002_wapresma_role.sql # tambah role WAPRESMA (admin) + update helper medinfo_is_admin()
-.opencode/skills/          # skill desain UI: frontend-design, ui-ux-pro-max, design-taste-frontend
-tests/                      # 45 unit test (Vitest)
-vercel.json                 # build, rewrite SPA (cron diaktifkan saat integrasi Fonnte)
+  views/                    # halaman Vue
+.opencode/skills/           # skill desain UI: frontend-design, ui-ux-pro-max, design-taste-frontend
+tests/                      # unit test (Vitest)
+vercel.json                 # build + rewrite SPA
 ```
 
 ## Menjalankan Lokal
@@ -82,25 +79,23 @@ npm run build
 ## Setup Supabase (Project Bersama Portofolio)
 
 1. Buka project Supabase yang sudah ada (dipakai bersama portofolio).
-2. Buka **SQL Editor**, jalankan `supabase/migrations/0001_init.sql` lalu `supabase/migrations/0002_wapresma_role.sql`.
-   - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_birthday_tasks`, `medinfo_drive_links`, `medinfo_reminder_settings`, `medinfo_reminder_logs`, beserta fungsi/trigger/policy/index-nya.
+2. Buka **SQL Editor**, jalankan berurutan:
+   - `supabase/migrations/0001_init.sql`
+   - `supabase/migrations/0002_wapresma_role.sql`
+   - `supabase/migrations/0003_bem_members_and_cleanup.sql`
+   - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_drive_links`, `medinfo_bem_members`, beserta fungsi/trigger/policy/index-nya.
    - `0002_wapresma_role.sql` menambahkan role `WAPRESMA` dan menyetarakannya dengan Presma/Kadep sebagai admin.
-   - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo. (Tidak mengubah tabel milik portofolio.)
-3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Authentication → Sign In / Providers → Allow new users to sign up** nonaktif) agar akun hanya dibuat admin.
-4. **Akun admin pertama (bootstrap):** buat user lewat **Authentication → Users → Add user** (email + password, auto-confirm), lalu jalankan di SQL Editor:
-   ```sql
-   insert into public.medinfo_profiles (id, name, email, role, is_active)
-   select id, 'Nama Admin', lower(email), 'PRESMA', true
-   from auth.users
-   where email = 'email-kamu@example.com'
-   on conflict (id) do update set role = 'PRESMA', is_active = true;
+   - `0003_bem_members_and_cleanup.sql` membuat katalog Anggota BEM dan menghapus tabel lama `medinfo_birthday_tasks`, `medinfo_reminder_logs`, `medinfo_reminder_settings`.
+   - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo.
+3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Allow new users to sign up** nonaktif).
+4. **Akun admin:** buat/promosikan admin lewat script lokal:
+   ```bash
+   npm run admin:create -- email@example.com "KataSandiKuat" "Nama Lengkap"
    ```
-   Anggota berikutnya (Presma, Wapresma, Kadep, Anggota Medinfo) didaftarkan lewat halaman **Anggota** (tombol "Buat akun") atau impor CSV di halaman **Ulang Tahun** — keduanya lewat endpoint admin yang otomatis menandai metadata `medinfo_user`.
+   Script membaca `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` dari `.env`, membuat user (atau memakai yang sudah ada), lalu memberi role `PRESMA` dan `is_active = true`.
 5. Ambil kunci di **Project Settings → API**:
    - `VITE_SUPABASE_URL` = Project URL
    - `VITE_SUPABASE_ANON_KEY` = anon public key
-   - `SUPABASE_URL` = Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY` = service_role key (RAHASIA, hanya server)
 
 ## Environment Variables
 
@@ -108,62 +103,48 @@ npm run build
 |---|---|---|
 | `VITE_SUPABASE_URL` | Frontend | URL project Supabase |
 | `VITE_SUPABASE_ANON_KEY` | Frontend | Anon key (aman diekspos) |
-| `SUPABASE_URL` | API server | URL project Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | API server | Service role key (rahasia) |
-| `FONNTE_TOKEN` | API server | Token perangkat Fonnte pengirim |
-| `CRON_SECRET` | API server | Secret bebas (acak panjang) untuk mengamankan endpoint cron |
-| `APP_URL` | API server | Domain publik aplikasi, mis. `https://medinfo.byamruu.my.id` untuk tautan di pesan WA |
+| `SUPABASE_URL` | Script lokal | URL project Supabase untuk `npm run admin:create` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Script lokal | Service role key (rahasia, jangan pernah pakai prefix `VITE_`) |
 
 ## Fitur & Aturan
 
 ### Role
-- `PRESMA`, `WAPRESMA`, dan `KADEP`: setara (admin) — kelola anggota/akun, proker, tugas, hari besar, ulang tahun, drive link, pengaturan reminder, lihat semua data.
-- `ANGGOTA` (Anggota Medinfo): lihat semua data; update status/catatan tugas miliknya; update status/tautan tugas konten & ulang tahun miliknya; tambah drive link dan kelola miliknya sendiri.
+- `PRESMA`, `WAPRESMA`, `KADEP`: setara (admin) — kelola proker, tugas, hari besar, data Anggota BEM, drive link, tandai desain ucapan, lihat semua data & semua notifikasi.
+- `ANGGOTA` (Anggota Medinfo): lihat semua data; update status/catatan tugas miliknya; tambah drive link dan kelola miliknya sendiri.
 - Aturan ditegakkan di tiga lapis: service, RLS, dan guard trigger database.
 
-### Anggota / Akun Medinfo
-- Halaman **Anggota** (khusus admin) dipakai untuk mendaftarkan semua orang yang masuk Medinfo (Presiden Mahasiswa, Wakil Presiden Mahasiswa, Kepala Departemen, Anggota Medinfo) lewat form **"+ Tambah akun"** (nama, email, No WA, tanggal lahir, role, kata sandi awal) dan mengubah data/role/status aktif.
-- Endpoint: `POST /api/members/create` dengan body `{ name, email, password, role, phone_wa?, birth_date? }` dan header `Authorization: Bearer <access_token admin>`; fungsi frontend: `createMemberAccount(payload)` di `src/lib/services/profiles.ts`.
-- Halaman **Ulang Tahun** memuat fitur **impor CSV/Excel** untuk menambahkan akun + data ulang tahun sekaligus.
-- Halaman **Hari Besar** kini hanya berisi daftar hari besar + tambah/hapus. Data penugasan konten (`medinfo_content_assignments`), service, dan aturan reminder `CONTENT` tetap disimpan untuk pengembangan berikutnya.
+### Anggota BEM (data ulang tahun & desain ucapan)
+- Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (`Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Anggota BEM`). Tidak ada email, kata sandi, nomor WA, maupun tahun lahir.
+- **Urutan ke-berapa dihitung otomatis** berdasarkan kedekatan ulang tahun dari hari ini di WIB: yang berulang tahun hari ini = Urutan ke-1, besok ke-2, dst. (berubah otomatis tiap hari; tanggal sama diurutkan nama A–Z).
+- Halaman **Ulang Tahun** menampilkan seluruh anggota BEM berurutan (ke-1, ke-2, …), tanggal + bulan, hitung hari ("Hari ini!", "Besok", "N hari lagi"), dan tombol **Tandai desain selesai** / **Batalkan tanda** untuk tahun berjalan (disimpan di `design_done_year`, otomatis berlaku lagi tahun depan).
 
-### Impor Anggota dari CSV/Excel (di halaman Ulang Tahun)
-1. Ekspor spreadsheet ke CSV (pemisah koma atau titik koma; UTF-8).
-2. Kolom yang dikenali (tidak peka huruf besar/kecil): `nama`, `email` (wajib); `no_wa`, `tanggal_lahir`, `role` (opsional).
-   - Alias didukung: `no wa`, `whatsapp`, `no_hp`; `tgl_lahir`; `jabatan`/`peran`.
-   - Tanggal lahir: `YYYY-MM-DD`, `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`.
-   - Role: `Presma`, `Wapresma`, `Kadep`, `Anggota` (default `Anggota`).
-3. Panggil `POST /api/members/import` dengan header `Authorization: Bearer <access_token admin>` dan body `{ "csv": "...", "defaultPassword": "opsional-min-8-karakter" }`.
-   - Akun dibuat via Supabase Admin API (`email_confirm: true`), profilnya dilengkapi otomatis.
-   - Respons berisi `credentials` (email + kata sandi sementara) untuk dibagikan ke anggota dan `failures` per baris.
-   - Fungsi frontend: `importMembersCsv(csv, defaultPassword)` di `src/lib/services/profiles.ts`.
+### Hari Besar
+- Halaman **Hari Besar** berisi daftar hari besar terurut tanggal + form tambah + tombol hapus (khusus admin). Tabel & service `medinfo_content_assignments` tetap disimpan untuk pengembangan berikutnya (tidak memicu notifikasi).
 
-### Reminder WhatsApp (Fonnte) — dikerjakan paling akhir
-- Engine, endpoint cron, dan test sudah tersedia. **Cron belum diaktifkan di `vercel.json`**; akan diaktifkan dan diuji nyata pada tahap integrasi Fonnte paling akhir.
-- Jenis & jadwal default (H- = hari sebelum tenggat):
-  - `PROJECT_DEADLINE`: H-3, H-1, H-0 → ke pemilik proker (status bukan Selesai/Dibatalkan).
-  - `TASK_DEADLINE`: H-3, H-1, H-0 → ke assignee tugas (status bukan Selesai).
-  - `CONTENT`: H-3, H-1 → ke penanggung jawab konten, acuan `design_deadline` (fallback `post_date`), lewati yang sudah Terposting.
-  - `BIRTHDAY`: H-1, H-0 → ke penanggung jawab tugas ulang tahun (status bukan Selesai).
-- Penerima harus aktif dan memiliki nomor WA valid; jika tidak, reminder dilewati.
-- Cron Vercel memanggil `/api/cron/reminders` harian pukul 01:00 UTC (08:00 WIB) dengan header `Authorization: Bearer <CRON_SECRET>`.
-- Idempotent: kunci unik `(event_type, target_id, recipient_id, scheduled_for)`; yang sudah `TERKIRIM` dilewati, yang `GAGAL` dicoba ulang pada eksekusi berikutnya.
-- Uji coba tanpa mengirim: `GET /api/cron/reminders?dryRun=1` dengan header cron secret.
-- Catatan free tier Vercel Hobby: cron harian dapat berjalan dalam jendela sekitar satu jam dari jadwal. Kolom `send_time` pada pengaturan reminder disiapkan untuk kustomisasi bila cron dijalankan lebih sering.
+### Notifikasi Dashboard
+- Tanpa WhatsApp/cron/log: notifikasi dihitung langsung dari data setiap halaman Dashboard dibuka.
+- Aturan yang jatuh **tepat hari ini** (WIB):
+  - Deadline proker: **H-3, H-1, H-0** (status bukan Selesai/Dibatalkan).
+  - Deadline tugas: **H-3, H-1, H-0** (status bukan Selesai).
+  - Ulang tahun anggota BEM: **H-1, H-0** (khusus admin, dilewati bila desain tahun ini sudah ditandai selesai).
+- Admin melihat semua notifikasi; anggota non-admin hanya deadline proker/tugas yang menjadi tanggung jawabnya.
+- Tampilan: tombol **ikon bulat** di kanan judul Dashboard dengan badge angka + keterangan `N notifikasi`; klik membuka daftar notifikasi dengan tautan ke modul terkait.
+
+### Toast (semua feedback aksi)
+- Semua aksi tambah/simpan/hapus/selesai/login memberi feedback lewat **toast pop-up** (`src/components/ToastHost.vue`), bukan `alert`/`confirm` browser.
+- Aksi hapus memunculkan **toast konfirmasi** dengan tombol "Ya, hapus" dan "Batal"; sukses/gagal muncul sebagai toast setelah aksi dijalankan.
 
 ## Deploy (GitHub + Vercel)
 
 1. Push repo ke `https://github.com/by-amruu/website-departemen-medinfo` (branch `main`).
 2. Di Vercel: **Add New Project** → impor repo → framework Vite terdeteksi.
-3. Isi Environment Variables di atas (Production & Preview). Saat tahap fitur inti, `FONNTE_TOKEN`/`CRON_SECRET` belum wajib.
-4. Setelah deploy pertama, salin domain `*.vercel.app` ke `APP_URL` (opsional) lalu redeploy.
-5. Tahap akhir (integrasi Fonnte): isi `FONNTE_TOKEN` + `CRON_SECRET`, aktifkan kembali blok `crons` di `vercel.json`, uji `?dryRun=1`, lalu uji kirim nyata.
+3. Isi Environment Variables `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` (Production & Preview).
+4. Redeploy setiap ada push ke `main`.
 
 ### Custom Domain (URL profesional)
-URL deployment otomatis Vercel berbentuk `<project>-<hash>-<username>-projects.vercel.app`. Aplikasi ini memakai subdomain **`medinfo.byamruu.my.id`** (domain `byamruu.my.id` dikelola di Rumahweb, root domain dipakai situs lain):
+Aplikasi ini memakai subdomain **`medinfo.byamruu.my.id`** (domain `byamruu.my.id` dikelola di Rumahweb, root domain dipakai situs lain):
 1. Vercel → Project → **Settings → Domains → Add**, masukkan `medinfo.byamruu.my.id`.
 2. Di Rumahweb (Member Area → Domain → `byamruu.my.id` → DNS Management), tambahkan record **CNAME**: Host/Name `medinfo`, Value `cname.vercel-dns.com` (atau nilai yang ditampilkan Vercel), TTL default. SSL diterbitkan otomatis oleh Vercel setelah DNS terverifikasi.
-3. Setelah domain aktif, isi `APP_URL=https://medinfo.byamruu.my.id` di Environment Variables Vercel (Production) lalu redeploy. URL `*.vercel.app` lama otomatis dialihkan ke custom domain utama.
 
 ## Skill UI (`.opencode/skills/`)
 Skill panduan desain dari GitHub untuk membantu mempercantik UI (dibaca otomatis oleh OpenCode):
@@ -175,7 +156,6 @@ Cara pakai: panggil lewat tool `skill` atau mention `@frontend-design` / `@ui-ux
 
 ## Keamanan
 
-- Semua secret server (`SUPABASE_SERVICE_ROLE_KEY`, `FONNTE_TOKEN`, `CRON_SECRET`) hanya di environment Vercel, tidak pernah diberi prefix `VITE_`.
-- Endpoint impor memverifikasi JWT Supabase + role admin aktif; endpoint cron memverifikasi secret dengan perbandingan constant-time.
+- Service role key hanya dipakai script lokal `admin:create`, tidak pernah masuk bundle frontend (tidak berprefix `VITE_`).
 - Isolasi di Supabase bersama: objek berprefix `medinfo_`, trigger auth hanya aktif untuk metadata `medinfo_user`, RLS menolak user tanpa profil Medinfo.
 - `.env` tidak di-commit (`.gitignore`).

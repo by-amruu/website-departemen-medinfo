@@ -3,6 +3,9 @@ import { onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABEL } from '@/lib/labels'
+import { errorMessage } from '@/lib/ui'
+import { toastError } from '@/lib/toast'
+import ToastHost from '@/components/ToastHost.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -26,15 +29,23 @@ const nav = computed(() => {
     { to: '/dokumentasi', label: 'Dokumentasi' },
   ]
   if (auth.admin) {
-    items.push({ to: '/anggota', label: 'Anggota' })
-    items.push({ to: '/pengaturan', label: 'Reminder' })
+    items.push({ to: '/anggota', label: 'Anggota BEM' })
   }
   return items
 })
 
+function isNavActive(to: string): boolean {
+  if (to === '/') return route.path === '/'
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
+
 async function logout() {
-  await auth.signOut()
-  router.push('/login')
+  try {
+    await auth.signOut()
+    await router.push('/login')
+  } catch (e) {
+    toastError(errorMessage(e))
+  }
 }
 </script>
 
@@ -50,7 +61,7 @@ async function logout() {
             :key="item.to"
             :to="item.to"
             class="hover:underline"
-            active-class="font-semibold underline"
+            :class="isNavActive(item.to) ? 'font-semibold underline' : ''"
           >
             {{ item.label }}
           </RouterLink>
@@ -68,4 +79,5 @@ async function logout() {
       <RouterView v-else />
     </main>
   </div>
+  <ToastHost />
 </template>

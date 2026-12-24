@@ -10,6 +10,7 @@ import {
   PRIORITY_LABEL,
 } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
+import { toastError, toastSuccess } from '@/lib/toast'
 import type { Priority, Profile, Project, ProjectStatus, ProjectType } from '@/lib/types'
 
 const auth = useAuthStore()
@@ -17,7 +18,6 @@ const projects = ref<Project[]>([])
 const members = ref<Profile[]>([])
 const loading = ref(true)
 const error = ref('')
-const message = ref('')
 
 const filterType = ref<'' | ProjectType>('')
 const filterStatus = ref<'' | ProjectStatus>('')
@@ -59,8 +59,6 @@ async function load() {
 }
 
 async function submit() {
-  error.value = ''
-  message.value = ''
   try {
     const created = await createProject({
       title: form.value.title,
@@ -71,12 +69,12 @@ async function submit() {
       start_date: form.value.start_date || null,
       end_date: form.value.end_date || null,
     })
-    message.value = `Proker "${created.title}" dibuat.`
+    toastSuccess(`Proker "${created.title}" dibuat.`)
     form.value = { title: '', description: '', type: 'MEDINFO', priority: 'SEDANG', owner_id: '', start_date: '', end_date: '' }
     showForm.value = false
     await load()
   } catch (e) {
-    error.value = errorMessage(e)
+    toastError(errorMessage(e))
   }
 }
 
@@ -93,7 +91,6 @@ onMounted(load)
     </div>
 
     <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
-    <p v-if="message" class="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-700">{{ message }}</p>
 
     <form v-if="showForm" class="space-y-3 rounded border bg-white p-4" @submit.prevent="submit">
       <h2 class="font-semibold">Buat proker</h2>

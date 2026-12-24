@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { canTransitionProject, normalizeProjectStatus, canTransitionTask, canTransitionContent, canTransitionBirthday, progressFromTasks, isTaskOverdue } from '@/lib/domain/workflow'
+import {
+  canTransitionProject,
+  normalizeProjectStatus,
+  canTransitionTask,
+  canTransitionContent,
+  progressFromTasks,
+  isTaskOverdue,
+} from '@/lib/domain/workflow'
 
 describe('workflow proker', () => {
   it('transisi status yang diizinkan', () => {
@@ -19,14 +26,12 @@ describe('workflow proker', () => {
     expect(normalizeProjectStatus('DITUNDA', 100)).toEqual({ status: 'DITUNDA', progress: 100 })
   })
 
-  it('transisi tugas, konten, ulang tahun', () => {
+  it('transisi tugas dan konten', () => {
     expect(canTransitionTask('TODO', 'DIKERJAKAN')).toBe(true)
     expect(canTransitionTask('SELESAI', 'TODO')).toBe(true)
     expect(canTransitionContent('DITUGASKAN', 'PROSES_DESAIN')).toBe(true)
     expect(canTransitionContent('DITUGASKAN', 'TERPOSTING')).toBe(false)
     expect(canTransitionContent('SIAP_POSTING', 'TERPOSTING')).toBe(true)
-    expect(canTransitionBirthday('DITUGASKAN', 'SELESAI')).toBe(true)
-    expect(canTransitionBirthday('DITUGASKAN', 'PROSES')).toBe(true)
   })
 
   it('progress dari checklist tugas', () => {

@@ -11,6 +11,27 @@ export interface Profile {
   created_at: string
 }
 
+/** Jabatan anggota BEM untuk katalog ulang tahun & desain ucapan. */
+export type BemPosition = 'PRESMA' | 'WAPRESMA' | 'KADEP' | 'ANGGOTA'
+
+/**
+ * Data anggota BEM untuk kebutuhan ulang tahun & desain ucapan.
+ * Sengaja tanpa akun login, email, nomor WA, maupun tahun lahir.
+ */
+export interface BemMember {
+  id: string
+  full_name: string
+  /** Bulan lahir 1-12. */
+  birth_month: number
+  /** Tanggal lahir 1-31 (29 Feb didukung). */
+  birth_day: number
+  position: BemPosition
+  /** Tahun terakhir desain ucapan ditandai selesai; null = belum ditandai. */
+  design_done_year: number | null
+  created_at: string
+  updated_at: string
+}
+
 export type ProjectType = 'BEM' | 'MEDINFO'
 export type ProjectStatus = 'PERENCANAAN' | 'BERJALAN' | 'REVIEW' | 'SELESAI' | 'DITUNDA' | 'DIBATALKAN'
 export type Priority = 'RENDAH' | 'SEDANG' | 'TINGGI'
@@ -23,8 +44,6 @@ export type ContentStatus =
   | 'REVIEW'
   | 'SIAP_POSTING'
   | 'TERPOSTING'
-export type BirthdayTaskStatus = 'DITUGASKAN' | 'PROSES' | 'SELESAI'
-export type ReminderEventType = 'PROJECT_DEADLINE' | 'TASK_DEADLINE' | 'CONTENT' | 'BIRTHDAY'
 
 export interface Project {
   id: string
@@ -89,18 +108,6 @@ export interface ContentAssignment {
   updated_at: string
 }
 
-export interface BirthdayTask {
-  id: string
-  birthday_user_id: string
-  year: number
-  assignee_id: string | null
-  status: BirthdayTaskStatus
-  asset_link: string | null
-  notes: string | null
-  created_at: string
-  updated_at: string
-}
-
 export interface DriveLink {
   id: string
   title: string
@@ -109,25 +116,5 @@ export interface DriveLink {
   project_id: string | null
   description: string | null
   created_by: string | null
-  created_at: string
-}
-
-export interface ReminderSetting {
-  id: string
-  event_type: ReminderEventType
-  days_before: number
-  enabled: boolean
-  send_time: string
-}
-
-export interface ReminderLog {
-  id: string
-  event_type: ReminderEventType
-  target_id: string
-  recipient_id: string
-  scheduled_for: string
-  sent_at: string | null
-  status: 'TERKIRIM' | 'GAGAL'
-  provider_response: string | null
   created_at: string
 }

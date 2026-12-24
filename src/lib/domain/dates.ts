@@ -48,19 +48,47 @@ export function diffDays(a: string, b: string): number {
   return Math.round((ub - ua) / 86_400_000)
 }
 
-/** Tanggal ulang tahun pada tahun tertentu; 29 Feb jatuh ke 28 Feb di tahun non-kabisat. */
-export function birthdayInYear(birthDate: string, year: number): string {
-  const { month, day } = parseDateParts(birthDate)
-  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
-  const safeDay = month === 2 && day === 29 && !isLeap ? 28 : day
-  return `${year}-${pad(month)}-${pad(safeDay)}`
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
 }
 
 /** Tanggal kejadian tahunan (bulan/tanggal) pada tahun tertentu, dengan penanganan 29 Feb. */
 export function annualDateInYear(month: number, day: number, year: number): string {
-  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
-  const safeDay = month === 2 && day === 29 && !isLeap ? 28 : day
+  const safeDay = month === 2 && day === 29 && !isLeapYear(year) ? 28 : day
   return `${year}-${pad(month)}-${pad(safeDay)}`
+}
+
+/** Validasi tanggal + bulan lahir tanpa tahun (29 Feb diizinkan). */
+export function isValidBirthdayMonthDay(month: number, day: number): boolean {
+  if (!Number.isInteger(month) || !Number.isInteger(day)) return false
+  if (month < 1 || month > 12) return false
+  if (day < 1) return false
+  const maxDay = month === 2 ? 29 : [4, 6, 9, 11].includes(month) ? 30 : 31
+  return day <= maxDay
+}
+
+/** Jumlah hari maksimum dalam sebuah bulan (29 untuk Februari). */
+export function maxDayInMonth(month: number): number {
+  if (month === 2) return 29
+  return [4, 6, 9, 11].includes(month) ? 30 : 31
+}
+
+export interface NextBirthday {
+  /** Tanggal ulang tahun berikutnya (YYYY-MM-DD). */
+  next_date: string
+  /** Selisih hari dari `today` (0 = hari ini). */
+  days_until: number
+}
+
+/**
+ * Ulang tahun berikutnya dari tanggal+bulan lahir (tanpa tahun).
+ * 29 Feb dirayakan 28 Feb pada tahun non-kabisat. Jika tahun ini sudah lewat, pakai tahun depan.
+ */
+export function nextBirthday(month: number, day: number, today: string): NextBirthday {
+  const [year] = today.split('-').map(Number) as [number, number, number]
+  let next = annualDateInYear(month, day, year)
+  if (next < today) next = annualDateInYear(month, day, year + 1)
+  return { next_date: next, days_until: diffDays(today, next) }
 }
 
 /** Mengubah timestamp ISO ke 'YYYY-MM-DD' dalam WIB. */
@@ -77,4 +105,10 @@ const BULAN = [
 export function formatDateId(dateStr: string): string {
   const { year, month, day } = parseDateParts(dateStr)
   return `${day} ${BULAN[month - 1]} ${year}`
+}
+
+/** Format tanggal + bulan tanpa tahun: (8, 17) -> '17 Agustus'. */
+export function formatDayMonthId(month: number, day: number): string {
+  const label = BULAN[month - 1] ?? String(month)
+  return `${day} ${label}`
 }

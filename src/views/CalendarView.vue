@@ -8,14 +8,14 @@ import {
 } from '@/lib/services/importantDays'
 import { DAY_CATEGORY_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
+import { toastConfirm, toastError, toastSuccess } from '@/lib/toast'
 import type { DayCategory, ImportantDay } from '@/lib/types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 const auth = useAuthStore()
 const loading = ref(true)
-const error = ref('')
-const message = ref('')
+const loadError = ref('')
 const days = ref<ImportantDay[]>([])
 
 const dayForm = ref({
@@ -37,29 +37,18 @@ function formatDayMonth(month: number, day: number): string {
 
 async function load() {
   loading.value = true
-  error.value = ''
+  loadError.value = ''
   try {
     days.value = await listImportantDays()
   } catch (e) {
-    error.value = errorMessage(e)
+    loadError.value = errorMessage(e)
   } finally {
     loading.value = false
   }
 }
 
-async function run(action: () => Promise<void>, successMessage?: string) {
-  error.value = ''
-  message.value = ''
+async function addDay() {
   try {
-    await action()
-    if (successMessage) message.value = successMessage
-  } catch (e) {
-    error.value = errorMessage(e)
-  }
-}
-
-function addDay() {
-  return run(async () => {
     await createImportantDay({
       name: dayForm.value.name,
       month: Number(dayForm.value.month),
@@ -68,16 +57,23 @@ function addDay() {
       description: dayForm.value.description || null,
     })
     dayForm.value = { name: '', month: 1, day: 1, category: 'NASIONAL', description: '' }
+    toastSuccess('Hari besar ditambahkan.')
     days.value = await listImportantDays()
-  }, 'Hari besar ditambahkan.')
+  } catch (e) {
+    toastError(errorMessage(e))
+  }
 }
 
 function removeDay(day: ImportantDay) {
-  if (!confirm(`Hapus hari besar "${day.name}"?`)) return
-  return run(async () => {
-    await deleteImportantDay(day.id)
-    days.value = await listImportantDays()
-  }, 'Hari besar dihapus.')
+  toastConfirm({
+    title: 'Hapus hari besar?',
+    message: `Hari besar "${day.name}" akan dihapus.`,
+    onConfirm: async () => {
+      await deleteImportantDay(day.id)
+      days.value = await listImportantDays()
+      toastSuccess('Hari besar dihapus.')
+    },
+  })
 }
 
 onMounted(load)
@@ -87,8 +83,7 @@ onMounted(load)
   <div class="space-y-6">
     <h1 class="text-xl font-semibold">Hari Besar</h1>
 
-    <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
-    <p v-if="message" class="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-700">{{ message }}</p>
+    <p v-if="loadError" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ loadError }}</p>
 
     <section class="space-y-3 rounded border bg-white p-4">
       <h2 class="font-semibold">Daftar hari besar</h2>

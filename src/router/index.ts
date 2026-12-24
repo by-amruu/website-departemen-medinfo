@@ -7,8 +7,7 @@ import ProjectDetailView from '@/views/ProjectDetailView.vue'
 import CalendarView from '@/views/CalendarView.vue'
 import BirthdaysView from '@/views/BirthdaysView.vue'
 import DriveLinksView from '@/views/DriveLinksView.vue'
-import MembersView from '@/views/MembersView.vue'
-import ReminderSettingsView from '@/views/ReminderSettingsView.vue'
+import BemMembersView from '@/views/BemMembersView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
@@ -21,8 +20,7 @@ const router = createRouter({
     { path: '/kalender', name: 'calendar', component: CalendarView },
     { path: '/ulang-tahun', name: 'birthdays', component: BirthdaysView },
     { path: '/dokumentasi', name: 'drive', component: DriveLinksView },
-    { path: '/anggota', name: 'members', component: MembersView, meta: { admin: true } },
-    { path: '/pengaturan', name: 'reminders', component: ReminderSettingsView, meta: { admin: true } },
+    { path: '/anggota', name: 'members', component: BemMembersView, meta: { admin: true } },
     { path: '/profil', name: 'profile', component: ProfileView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
