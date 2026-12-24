@@ -12,7 +12,15 @@ export interface Profile {
 }
 
 /** Jabatan anggota BEM untuk katalog ulang tahun & desain ucapan. */
-export type BemPosition = 'PRESMA' | 'WAPRESMA' | 'KADEP' | 'ANGGOTA'
+export type BemPosition =
+  | 'PRESMA'
+  | 'WAPRESMA'
+  | 'KADEP'
+  | 'BENDAHARA_KABINET'
+  | 'SEKRETARIS_KABINET'
+  | 'MENTERI_DALAM_NEGERI'
+  | 'MENTERI_LUAR_NEGERI'
+  | 'MENTERI_UKM'
 
 /**
  * Data anggota BEM untuk kebutuhan ulang tahun & desain ucapan.
@@ -25,7 +33,8 @@ export interface BemMember {
   birth_month: number
   /** Tanggal lahir 1-31 (29 Feb didukung). */
   birth_day: number
-  position: BemPosition
+  /** null = data lama yang jabatannya belum diperbarui. */
+  position: BemPosition | null
   /** Tahun terakhir desain ucapan ditandai selesai; null = belum ditandai. */
   design_done_year: number | null
   created_at: string

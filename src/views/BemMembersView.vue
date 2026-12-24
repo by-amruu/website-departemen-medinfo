@@ -9,7 +9,7 @@ import {
 } from '@/lib/services/bemMembers'
 import { maxDayInMonth, wibToday } from '@/lib/domain/dates'
 import { rankBemBirthdays } from '@/lib/domain/bemBirthdays'
-import { BEM_POSITION_LABEL } from '@/lib/labels'
+import { BEM_POSITION_LABEL, bemPositionLabel } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastConfirm, toastError, toastSuccess } from '@/lib/toast'
 import { useRowReveal } from '@/lib/motion'
@@ -35,7 +35,7 @@ const editingId = ref<string | null>(null)
 
 const form = reactive({
   full_name: '',
-  position: 'ANGGOTA' as BemPosition,
+  position: '' as BemPosition | '',
   birth_day: 1,
   birth_month: 1,
 })
@@ -50,7 +50,7 @@ function dayOptions(month: number): number[] {
 
 function resetForm() {
   form.full_name = ''
-  form.position = 'ANGGOTA'
+  form.position = ''
   form.birth_day = 1
   form.birth_month = 1
 }
@@ -87,7 +87,7 @@ function openCreate() {
 function startEdit(member: BemMember) {
   editingId.value = member.id
   form.full_name = member.full_name
-  form.position = member.position
+  form.position = member.position ?? ''
   form.birth_day = member.birth_day
   form.birth_month = member.birth_month
   dialogOpen.value = true
@@ -99,13 +99,18 @@ async function submit() {
     toastError('Nama lengkap wajib diisi.')
     return
   }
+  if (!form.position) {
+    toastError('Jabatan wajib dipilih.')
+    return
+  }
   saving.value = true
   const id = editingId.value
+  const position = form.position
   try {
     if (id) {
       await updateBemMember(id, {
         full_name: form.full_name,
-        position: form.position,
+        position,
         birth_day: form.birth_day,
         birth_month: form.birth_month,
       })
@@ -113,7 +118,7 @@ async function submit() {
     } else {
       const created = await createBemMember({
         full_name: form.full_name,
-        position: form.position,
+        position,
         birth_day: form.birth_day,
         birth_month: form.birth_month,
       })
@@ -189,7 +194,9 @@ onMounted(load)
                 <span class="num text-xs text-navy">ke-{{ item.order }}</span>
               </td>
               <td class="font-medium">{{ item.member.full_name }}</td>
-              <td class="whitespace-nowrap text-ink-soft">{{ BEM_POSITION_LABEL[item.member.position] }}</td>
+              <td class="whitespace-nowrap" :class="item.member.position ? 'text-ink-soft' : 'text-muted'">
+                {{ bemPositionLabel(item.member.position) }}
+              </td>
               <td class="whitespace-nowrap">{{ item.member.birth_day }} {{ MONTHS[item.member.birth_month - 1] }}</td>
               <td v-if="auth.admin" class="whitespace-nowrap text-right">
                 <div class="inline-flex gap-2">
@@ -211,7 +218,7 @@ onMounted(load)
       :description="
         editingId
           ? 'Perbarui data anggota. Urutan ulang tahun dihitung ulang otomatis.'
-          : 'Cukup nama lengkap, jabatan, tanggal dan bulan lahir. Tahun lahir tidak diperlukan.'
+          : 'Cukup nama lengkap, pilih jabatan, tanggal dan bulan lahir. Tahun lahir tidak diperlukan.'
       "
     >
       <form class="space-y-5" @submit.prevent="submit">
@@ -222,7 +229,8 @@ onMounted(load)
           </label>
           <label class="col-span-2">
             <span class="field-label">Jabatan</span>
-            <select v-model="form.position" class="input">
+            <select v-model="form.position" required class="input">
+              <option value="" disabled>Pilih jabatan</option>
               <option v-for="(label, key) in BEM_POSITION_LABEL" :key="key" :value="key">{{ label }}</option>
             </select>
           </label>

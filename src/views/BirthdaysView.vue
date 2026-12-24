@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/auth'
 import { listBemMembers, updateBemMember } from '@/lib/services/bemMembers'
 import { wibToday, formatDayMonthId } from '@/lib/domain/dates'
 import { rankBemBirthdays, type RankedBirthday } from '@/lib/domain/bemBirthdays'
-import { BEM_POSITION_LABEL } from '@/lib/labels'
+import { bemPositionLabel } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastError, toastSuccess } from '@/lib/toast'
 import { useRowReveal } from '@/lib/motion'
@@ -114,7 +114,7 @@ onMounted(load)
                 {{ item.member.full_name }}
               </div>
               <div class="eyebrow mt-1">
-                {{ BEM_POSITION_LABEL[item.member.position] }}
+                {{ bemPositionLabel(item.member.position) }}
                 <template v-if="item.design_done"> · Desain {{ currentYear }} selesai</template>
               </div>
             </div>

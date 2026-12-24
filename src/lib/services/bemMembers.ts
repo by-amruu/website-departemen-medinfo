@@ -22,6 +22,7 @@ function validateInput(input: BemMemberInput): BemMemberInput {
   if (!isValidBirthdayMonthDay(birth_month, birth_day)) {
     throw new Error('Tanggal dan bulan lahir tidak valid.')
   }
+  if (!input.position) throw new Error('Jabatan wajib dipilih.')
   return { full_name, birth_month, birth_day, position: input.position }
 }
 

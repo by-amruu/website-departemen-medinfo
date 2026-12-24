@@ -20,7 +20,15 @@ export const BEM_POSITION_LABEL: Record<BemPosition, string> = {
   PRESMA: 'Presiden Mahasiswa',
   WAPRESMA: 'Wakil Presiden Mahasiswa',
   KADEP: 'Kepala Departemen',
-  ANGGOTA: 'Anggota BEM',
+  BENDAHARA_KABINET: 'Bendahara Kabinet',
+  SEKRETARIS_KABINET: 'Sekretaris Kabinet',
+  MENTERI_DALAM_NEGERI: 'Menteri Dalam Negeri',
+  MENTERI_LUAR_NEGERI: 'Menteri Luar Negeri',
+  MENTERI_UKM: 'Menteri UKM',
+}
+
+export function bemPositionLabel(position: BemPosition | null | undefined): string {
+  return position ? BEM_POSITION_LABEL[position] : 'Jabatan belum diisi'
 }
 
 export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {

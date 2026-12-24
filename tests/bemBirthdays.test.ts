@@ -6,9 +6,9 @@ import {
 } from '@/lib/domain/bemBirthdays'
 
 const members: BemBirthdayRef[] = [
-  { id: 'u-ani', full_name: 'Ani', birth_month: 4, birth_day: 2, position: 'ANGGOTA', design_done_year: null },
+  { id: 'u-ani', full_name: 'Ani', birth_month: 4, birth_day: 2, position: 'MENTERI_UKM', design_done_year: null },
   { id: 'u-budi', full_name: 'Budi', birth_month: 4, birth_day: 10, position: 'KADEP', design_done_year: null },
-  { id: 'u-citra', full_name: 'Citra', birth_month: 4, birth_day: 10, position: 'ANGGOTA', design_done_year: null },
+  { id: 'u-citra', full_name: 'Citra', birth_month: 4, birth_day: 10, position: null, design_done_year: null },
   { id: 'u-dewi', full_name: 'Dewi', birth_month: 1, birth_day: 3, position: 'PRESMA', design_done_year: null },
   { id: 'u-rudi', full_name: 'Rudi', birth_month: 2, birth_day: 29, position: 'WAPRESMA', design_done_year: null },
 ]

@@ -24,10 +24,10 @@ const base: NotificationSource = {
     { id: 't5', project_id: 'p1', title: 'H-2', due_date: '2026-04-03', status: 'TODO' },
   ],
   members: [
-    { id: 'm1', full_name: 'Ani', birth_month: 4, birth_day: 2, position: 'ANGGOTA', design_done_year: null },
+    { id: 'm1', full_name: 'Ani', birth_month: 4, birth_day: 2, position: 'MENTERI_UKM', design_done_year: null },
     { id: 'm2', full_name: 'Budi', birth_month: 4, birth_day: 1, position: 'KADEP', design_done_year: null },
-    { id: 'm3', full_name: 'Citra', birth_month: 4, birth_day: 2, position: 'ANGGOTA', design_done_year: 2026 },
-    { id: 'm4', full_name: 'Dewi', birth_month: 4, birth_day: 3, position: 'ANGGOTA', design_done_year: null },
+    { id: 'm3', full_name: 'Citra', birth_month: 4, birth_day: 2, position: null, design_done_year: 2026 },
+    { id: 'm4', full_name: 'Dewi', birth_month: 4, birth_day: 3, position: 'MENTERI_DALAM_NEGERI', design_done_year: null },
     { id: 'm5', full_name: 'Eka', birth_month: 2, birth_day: 29, position: 'WAPRESMA', design_done_year: null },
   ],
 }

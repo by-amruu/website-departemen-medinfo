@@ -104,10 +104,12 @@ npm run build
    - `supabase/migrations/0002_wapresma_role.sql`
    - `supabase/migrations/0003_bem_members_and_cleanup.sql`
    - `supabase/migrations/0004_manual_project_task_people.sql`
+   - `supabase/migrations/0005_bem_positions.sql`
    - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_drive_links`, `medinfo_bem_members`, beserta fungsi/trigger/policy/index-nya.
    - `0002_wapresma_role.sql` menambahkan role `WAPRESMA` dan menyetarakannya dengan Presma/Kadep sebagai admin.
    - `0003_bem_members_and_cleanup.sql` membuat katalog Anggota BEM dan menghapus tabel lama `medinfo_birthday_tasks`, `medinfo_reminder_logs`, `medinfo_reminder_settings`.
    - `0004_manual_project_task_people.sql` mengganti `owner_id` proker → `owner_name` dan `assignee_id` tugas → `assignee_name` (teks nama bebas, data lama di-backfill dari profil; update tugas kini khusus admin).
+   - `0005_bem_positions.sql` memperbarui pilihan jabatan anggota BEM: menambah Bendahara Kabinet, Sekretaris Kabinet, Menteri Dalam Negeri, Menteri Luar Negeri, Menteri UKM, dan menghapus Anggota BEM. Data lama berjabatan `ANGGOTA` dikosongkan (`NULL`) agar bisa dipilih ulang lewat halaman Anggota BEM.
    - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo.
 3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Allow new users to sign up** nonaktif).
 4. **Akun admin:** buat/promosikan admin lewat script lokal:
@@ -140,7 +142,7 @@ npm run build
 - Halaman **Dashboard** menampilkan kartu proker aktif, deadline proker terdekat, ulang tahun terdekat, notifikasi hari ini, dan ikon lonceng notifikasi. Blok tugas di Dashboard dihapus; pengelolaan tugas tetap ada di detail proker.
 
 ### Anggota BEM (data ulang tahun & desain ucapan)
-- Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (`Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Anggota BEM`). Tidak ada email, kata sandi, nomor WA, maupun tahun lahir.
+- Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (wajib dipilih): `Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Bendahara Kabinet`, `Sekretaris Kabinet`, `Menteri Dalam Negeri`, `Menteri Luar Negeri`, `Menteri UKM`. Tidak ada email, kata sandi, nomor WA, maupun tahun lahir. Data lama tanpa jabatan (dari opsi "Anggota BEM" yang dihapus) ditampilkan "Jabatan belum diisi" dan bisa dipilih ulang saat edit.
 - **Urutan ke-berapa dihitung otomatis** berdasarkan kedekatan ulang tahun dari hari ini di WIB: yang berulang tahun hari ini = Urutan ke-1, besok ke-2, dst. (berubah otomatis tiap hari; tanggal sama diurutkan nama A–Z).
 - Halaman **Ulang Tahun** menampilkan seluruh anggota BEM berurutan (ke-1, ke-2, …), tanggal + bulan, hitung hari ("Hari ini!", "Besok", "N hari lagi"), dan tombol **Tandai desain selesai** / **Batalkan tanda** untuk tahun berjalan (disimpan di `design_done_year`, otomatis berlaku lagi tahun depan).
 

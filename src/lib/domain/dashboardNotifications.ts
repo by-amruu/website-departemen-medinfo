@@ -28,7 +28,7 @@ export interface NotificationBirthdayRef {
   full_name: string
   birth_month: number
   birth_day: number
-  position: BemPosition
+  position: BemPosition | null
   design_done_year: number | null
 }
 
