@@ -2,7 +2,6 @@
 import { onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { ROLE_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastError } from '@/lib/toast'
 import ToastHost from '@/components/ToastHost.vue'
@@ -104,7 +103,6 @@ async function logout() {
           <span class="block truncate text-sm font-medium transition-colors group-hover:text-navy">
             {{ auth.profile.name }}
           </span>
-          <span class="eyebrow mt-0.5 block">{{ ROLE_LABEL[auth.profile.role] }}</span>
         </RouterLink>
         <button type="button" class="btn btn-quiet btn-sm mt-3 w-full" @click="logout">Keluar</button>
       </div>
