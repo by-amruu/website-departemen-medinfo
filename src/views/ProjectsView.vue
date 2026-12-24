@@ -83,7 +83,7 @@ async function submit() {
       start_date: form.value.start_date || null,
       end_date: form.value.end_date || null,
     })
-    toastSuccess(`Proker "${created.title}" wis dicathet.`)
+    toastSuccess(`Proker "${created.title}" sudah dicatat.`)
     dialogOpen.value = false
     form.value = emptyForm()
     await load()
@@ -105,7 +105,7 @@ onMounted(load)
       <div>
         <p class="eyebrow">Program kerja</p>
         <h1 class="page-title mt-2">Program Kerja</h1>
-        <p class="lede mt-2">Ana {{ projects.length }} proker — sing lagi direncanakna ya ana, sing wis rampung ya ana.</p>
+        <p class="lede mt-2">Ada {{ projects.length }} proker. Yang sedang direncanakan ada, yang sudah selesai juga ada.</p>
       </div>
       <button v-if="auth.admin" type="button" class="btn btn-primary" @click="openCreate">
         + Proker baru
@@ -117,7 +117,7 @@ onMounted(load)
     <div data-reveal class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
       <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
         <label class="w-40">
-          <span class="field-label">Tipe-ne</span>
+          <span class="field-label">Tipe</span>
           <select v-model="filterType" class="input">
             <option value="">Semua</option>
             <option value="MEDINFO">Medinfo</option>
@@ -125,19 +125,19 @@ onMounted(load)
           </select>
         </label>
         <label class="w-44">
-          <span class="field-label">Status-e</span>
+          <span class="field-label">Status</span>
           <select v-model="filterStatus" class="input">
             <option value="">Semua</option>
             <option v-for="(label, key) in PROJECT_STATUS_LABEL" :key="key" :value="key">{{ label }}</option>
           </select>
         </label>
       </div>
-      <span class="num text-[11px] text-muted">Sing tampil {{ filtered.length }} sekang {{ projects.length }}</span>
+      <span class="num text-[11px] text-muted">Menampilkan {{ filtered.length }} dari {{ projects.length }}</span>
     </div>
 
     <section data-reveal>
-      <p v-if="loading" class="eyebrow">Sabar, lagi dimuat...</p>
-      <p v-else-if="filtered.length === 0" class="text-sm text-muted">Urung ana proker.</p>
+      <p v-if="loading" class="eyebrow">Sebentar, lagi dimuat...</p>
+      <p v-else-if="filtered.length === 0" class="text-sm text-muted">Belum ada proker.</p>
       <div v-else class="overflow-x-auto">
         <table class="data-table">
           <thead>
@@ -147,7 +147,7 @@ onMounted(load)
               <th>Status</th>
               <th>Prioritas</th>
               <th>PIC</th>
-              <th>Tenggate</th>
+              <th>Tenggat</th>
               <th>Progres</th>
             </tr>
           </thead>
@@ -164,8 +164,8 @@ onMounted(load)
                 </span>
               </td>
               <td class="whitespace-nowrap text-ink-soft">{{ PRIORITY_LABEL[p.priority] }}</td>
-              <td>{{ p.owner_name || '—' }}</td>
-              <td class="num whitespace-nowrap text-xs">{{ p.end_date ? formatDateId(p.end_date) : '—' }}</td>
+              <td>{{ p.owner_name || 'Belum diisi' }}</td>
+              <td class="num whitespace-nowrap text-xs">{{ p.end_date ? formatDateId(p.end_date) : 'Belum diisi' }}</td>
               <td class="num whitespace-nowrap text-xs">{{ p.progress }}%</td>
             </tr>
           </tbody>
@@ -175,9 +175,9 @@ onMounted(load)
 
     <AppDialog
       v-model:open="dialogOpen"
-      eyebrow="Proker anyar"
-      title="Gawe proker anyar"
-      description="Isi sing penting-penting bae. Tugas karo update progres bisa ditambahi ning halaman detail-e."
+      eyebrow="Proker baru"
+      title="Buat proker baru"
+      description="Isi yang penting saja. Tugas dan update progres bisa ditambahkan di halaman detailnya."
     >
       <form class="space-y-5" @submit.prevent="submit">
         <div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">
@@ -199,8 +199,8 @@ onMounted(load)
             </select>
           </label>
           <label class="sm:col-span-2">
-            <span class="field-label">Sing tanggung jawab</span>
-            <input v-model="form.owner_name" placeholder="Tulis jenenge nang kene" class="input" />
+            <span class="field-label">Penanggung jawab</span>
+            <input v-model="form.owner_name" placeholder="Tulis namanya di sini" class="input" />
           </label>
           <label>
             <span class="field-label">Mulai</span>
@@ -215,7 +215,7 @@ onMounted(load)
             <textarea
               v-model="form.description"
               rows="2"
-              placeholder="Tujuane apa, catetane ngapa — ditulis singkat bae"
+              placeholder="Tujuannya apa, catatannya apa. Tulis singkat saja"
               class="input"
             ></textarea>
           </label>
@@ -223,7 +223,7 @@ onMounted(load)
         <div class="flex gap-2 pt-1">
           <button type="button" class="btn btn-quiet flex-1" @click="dialogOpen = false">Batal</button>
           <button type="submit" class="btn btn-primary flex-1" :disabled="saving">
-            {{ saving ? 'Lagi disimpen...' : 'Simpen bae' }}
+            {{ saving ? 'Menyimpan...' : 'Simpan proker' }}
           </button>
         </div>
       </form>

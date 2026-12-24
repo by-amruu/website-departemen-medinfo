@@ -60,9 +60,9 @@ function isNavActive(to: string): boolean {
 
 function logout() {
   toastConfirm({
-    title: 'Metu sik ya?',
-    message: 'Sampeyan bakal dikeluarna sekang kene. Nek arep mlebu maning, mlebu nganggo akun sampeyan bae.',
-    confirmLabel: 'Ya, metu baen',
+    title: 'Keluar dulu ya?',
+    message: 'Kamu bakal dikeluarkan dari sini. Kalau mau masuk lagi, masuk pakai akun kamu seperti biasa.',
+    confirmLabel: 'Ya, keluar',
     cancelLabel: 'Batal',
     tone: 'primary',
     onConfirm: async () => {
@@ -182,7 +182,7 @@ function logout() {
       </header>
 
       <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
-        <p v-if="auth.loading" class="eyebrow">Sabar, lagi dimuat...</p>
+        <p v-if="auth.loading" class="eyebrow">Sebentar ya, lagi dimuat...</p>
         <RouterView v-else v-slot="{ Component, route: current }">
           <Transition
             appear

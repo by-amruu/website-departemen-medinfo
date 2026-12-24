@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
 async function submit() {
   try {
     await auth.signIn(email.value, password.value)
-    toastSuccess(`Halo, ${auth.profile?.name ?? 'kanca'}! Wis mlebu.`, { center: true })
+    toastSuccess(`Halo, ${auth.profile?.name ?? 'teman'}! Sudah masuk.`, { center: true })
     await router.push('/')
   } catch (e) {
     toastError(errorMessage(e))
@@ -114,7 +114,7 @@ async function submit() {
       </div>
 
       <div class="py-12 lg:py-0">
-        <p data-login-kicker class="eyebrow mb-5">Kanggo kanca-kanca internal bae</p>
+        <p data-login-kicker class="eyebrow mb-5">Khusus internal</p>
         <h1
           ref="headline"
           class="text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
@@ -139,11 +139,11 @@ async function submit() {
           </div>
           <div>
             <dt class="eyebrow">Akses</dt>
-            <dd class="mt-1 text-xs">Mung pengurus</dd>
+            <dd class="mt-1 text-xs">Pengurus saja</dd>
           </div>
           <div>
             <dt class="eyebrow">Akun</dt>
-            <dd class="mt-1 text-xs">Sekang admin</dd>
+            <dd class="mt-1 text-xs">Dari admin</dd>
           </div>
         </dl>
       </div>
@@ -153,18 +153,18 @@ async function submit() {
     <section class="flex items-center px-6 py-12 sm:px-10 lg:col-span-5 lg:px-14">
       <div class="w-full max-w-sm">
         <div data-login-intro>
-          <p class="eyebrow">Mlebu</p>
+          <p class="eyebrow">Masuk</p>
           <h2 class="mt-2 text-2xl font-semibold leading-tight tracking-tight">
-            Halo, wis teka maning.
+            Halo, datang lagi.
           </h2>
           <p class="lede mt-2 text-sm">
-            Lebokna email karo kata sandine sampeyan — sing wis diwenehna admin kae lho.
+            Masukkan email dan kata sandi yang sudah diberikan admin ya.
           </p>
         </div>
 
         <p v-if="!isSupabaseConfigured" class="notice-error mt-5">
-          Supabase-e urung disetel. Isi VITE_SUPABASE_URL karo VITE_SUPABASE_ANON_KEY ning .env, terus
-          restart dev server-e ya.
+          Supabase belum disetel. Isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di .env, lalu
+          restart dev server ya.
         </p>
 
         <form data-login-form class="mt-8 space-y-6" @submit.prevent="submit">
@@ -191,7 +191,7 @@ async function submit() {
             />
           </label>
           <button type="submit" :disabled="auth.loading" class="btn btn-primary w-full">
-            {{ auth.loading ? 'Lagi diproses...' : 'Mlebu' }}
+            {{ auth.loading ? 'Sebentar...' : 'Masuk' }}
           </button>
         </form>
       </div>

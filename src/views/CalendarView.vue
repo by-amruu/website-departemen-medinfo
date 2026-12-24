@@ -73,7 +73,7 @@ async function addDay() {
       category: dayForm.value.category,
       description: dayForm.value.description || null,
     })
-    toastSuccess('Hari besare wis ditambahi.')
+    toastSuccess('Hari besar sudah ditambahkan.')
     dialogOpen.value = false
     dayForm.value = emptyForm()
     days.value = await listImportantDays()
@@ -86,12 +86,12 @@ async function addDay() {
 
 function removeDay(day: ImportantDay) {
   toastConfirm({
-    title: 'Hapus hari besar kiye?',
-    message: `Hari besar "${day.name}" arep dihapus ya.`,
+    title: 'Hapus hari besar ini?',
+    message: `Hari besar "${day.name}" akan dihapus ya.`,
     onConfirm: async () => {
       await deleteImportantDay(day.id)
       days.value = await listImportantDays()
-      toastSuccess('Wis dihapus.')
+      toastSuccess('Hari besar sudah dihapus.')
     },
   })
 }
@@ -107,7 +107,7 @@ onMounted(load)
       <div>
         <p class="eyebrow">Kalender</p>
         <h1 class="page-title mt-2">Hari Besar</h1>
-        <p class="lede mt-2">Hari besar nasional karo internasional — dicathet nang kene ben bisa disiapna saka saiki, ora mepet-mepet.</p>
+        <p class="lede mt-2">Hari besar nasional dan internasional. Dicatat di sini supaya bisa disiapkan dari jauh hari, tidak mepet.</p>
       </div>
       <button v-if="auth.admin" type="button" class="btn btn-primary" @click="openCreate">
         + Hari besar
@@ -119,11 +119,11 @@ onMounted(load)
     <section data-reveal class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="section-title">Daftar hari besar</h2>
-        <span class="num text-[11px] text-muted">{{ sortedDays.length }} dina</span>
+        <span class="num text-[11px] text-muted">{{ sortedDays.length }} hari</span>
       </div>
 
-      <p v-if="loading" class="eyebrow mt-4">Sabar, lagi dimuat...</p>
-      <p v-else-if="sortedDays.length === 0" class="mt-4 text-sm text-muted">Urung ana hari besar sing kecathet.</p>
+      <p v-if="loading" class="eyebrow mt-4">Sebentar, lagi dimuat...</p>
+      <p v-else-if="sortedDays.length === 0" class="mt-4 text-sm text-muted">Belum ada hari besar yang tercatat.</p>
       <ul v-else ref="listRef" class="mt-2">
         <li
           v-for="d in sortedDays"
@@ -157,7 +157,7 @@ onMounted(load)
       v-model:open="dialogOpen"
       eyebrow="Kalender"
       title="Tambah hari besar"
-      description="Bakal mlebu daftar. Nek wis cedhak tanggale, muncul ning dashboard kene."
+      description="Akan masuk daftar. Kalau tanggalnya sudah dekat, otomatis muncul di dashboard."
     >
       <form class="space-y-5" @submit.prevent="addDay">
         <div class="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
@@ -184,13 +184,13 @@ onMounted(load)
           </label>
           <label class="col-span-2 sm:col-span-4">
             <span class="field-label">Deskripsi (opsional)</span>
-            <input v-model="dayForm.description" placeholder="Catetan singkat bae, nek ana" class="input" />
+            <input v-model="dayForm.description" placeholder="Catatan singkat (opsional)" class="input" />
           </label>
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" class="btn btn-quiet flex-1" @click="dialogOpen = false">Batal</button>
           <button type="submit" class="btn btn-primary flex-1" :disabled="saving">
-            {{ saving ? 'Lagi disimpen...' : 'Tambah bae' }}
+            {{ saving ? 'Menyimpan...' : 'Tambah' }}
           </button>
         </div>
       </form>

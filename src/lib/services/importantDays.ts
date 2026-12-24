@@ -107,17 +107,17 @@ export async function updateContentAssignment(
   let nextStatus = patch.status ?? current.status
 
   if (nextStatus !== current.status && !canTransitionContent(current.status, nextStatus)) {
-    throw new Error(`Status-e ora bisa pindah sekang ${current.status} menyang ${nextStatus}.`)
+    throw new Error(`Status tidak bisa diubah dari ${current.status} ke ${nextStatus}.`)
   }
   // Konsistensi: entri belum ditugaskan yang diberi penanggung jawab otomatis menjadi DITUGASKAN.
   if (nextStatus === 'BELUM_DITUGASKAN' && nextAssignee) nextStatus = 'DITUGASKAN'
   clean.status = nextStatus
 
   if (patch.asset_link && !isValidHttpUrl(patch.asset_link)) {
-    throw new Error('Tautan aset-e ora valid, coba dicek maning ya.')
+    throw new Error('Tautan aset tidak valid, coba dicek lagi ya.')
   }
   if (patch.ig_link && !isValidHttpUrl(patch.ig_link)) {
-    throw new Error('Tautan posting Instagram-e ora valid, coba dicek maning ya.')
+    throw new Error('Tautan posting Instagram tidak valid, coba dicek lagi ya.')
   }
   return unwrap(
     await supabase.from('medinfo_content_assignments').update(clean).eq('id', id).select('*').single(),

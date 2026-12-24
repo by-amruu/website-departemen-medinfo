@@ -91,10 +91,10 @@ async function submit() {
     }
     if (id) {
       await updateDriveLink(id, payload)
-      toastSuccess('Tautane wis diowahi.')
+      toastSuccess('Tautan sudah diperbarui.')
     } else {
       await createDriveLink(payload)
-      toastSuccess('Tautane wis disimpen.')
+      toastSuccess('Tautan sudah disimpan.')
     }
     dialogOpen.value = false
     await load()
@@ -111,12 +111,12 @@ function canEdit(link: DriveLink): boolean {
 
 function remove(link: DriveLink) {
   toastConfirm({
-    title: 'Hapus tautan kiye?',
-    message: `Tautan "${link.title}" arep dihapus ya.`,
+    title: 'Hapus tautan ini?',
+    message: `Tautan "${link.title}" akan dihapus ya.`,
     onConfirm: async () => {
       await deleteDriveLink(link.id)
       await load()
-      toastSuccess('Tautane wis dihapus.')
+      toastSuccess('Tautan sudah dihapus.')
     },
   })
 }
@@ -136,7 +136,7 @@ onMounted(load)
       <div>
         <p class="eyebrow">Dokumentasi</p>
         <h1 class="page-title mt-2">Dokumentasi Google Drive</h1>
-        <p class="lede mt-2">Tautan folder karo berkas dokumentasi kegiatan — disimpen nang kene ben gampang digoleti maning.</p>
+        <p class="lede mt-2">Tautan folder dan berkas dokumentasi kegiatan, disimpan di sini biar gampang dicari lagi.</p>
       </div>
       <button v-if="auth.profile" type="button" class="btn btn-primary" @click="openCreate">
         + Tautan
@@ -155,20 +155,20 @@ onMounted(load)
         <input v-model="filterCategory" placeholder="mis. RAPAT" class="input" />
       </label>
       <label class="w-60">
-        <span class="field-label">Goleti</span>
+        <span class="field-label">Cari</span>
         <input v-model="filterSearch" placeholder="judul / deskripsi" class="input" />
       </label>
-      <button type="submit" class="btn btn-quiet">Tampilna</button>
+      <button type="submit" class="btn btn-quiet">Tampilkan</button>
     </form>
 
     <section data-reveal class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="section-title">Tautan sing wis disimpen</h2>
+        <h2 class="section-title">Tautan tersimpan</h2>
         <span class="num text-[11px] text-muted">{{ links.length }} tautan</span>
       </div>
 
-      <p v-if="loading" class="eyebrow mt-4">Sabar, lagi dimuat...</p>
-      <p v-else-if="links.length === 0" class="mt-4 text-sm text-muted">Urung ana tautan dokumentasi.</p>
+      <p v-if="loading" class="eyebrow mt-4">Sebentar, lagi dimuat...</p>
+      <p v-else-if="links.length === 0" class="mt-4 text-sm text-muted">Belum ada tautan dokumentasi.</p>
       <ul v-else ref="listRef" class="mt-2">
         <li v-for="link in links" :key="link.id" data-row class="border-b border-rule py-4 last:border-b-0">
           <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -201,8 +201,8 @@ onMounted(load)
       wide
       :description="
         editingId
-          ? 'Owahi judul, URL, utawa ganti proker sing dikaitna.'
-          : 'Tempel tautan Google Drive-e ning kene, karo crita singkat bae nek perlu.'
+          ? 'Ubah judul, URL, atau ganti proker yang ditautkan.'
+          : 'Tempel tautan Google Drive di sini, tambahkan catatan singkat jika perlu.'
       "
     >
       <form class="space-y-5" @submit.prevent="submit">
@@ -220,21 +220,21 @@ onMounted(load)
             <input v-model="form.url" required type="url" placeholder="https://drive.google.com/..." class="input" />
           </label>
           <label>
-            <span class="field-label">Kaitna karo proker (nek ana)</span>
+            <span class="field-label">Tautkan ke proker (opsional)</span>
             <select v-model="form.project_id" class="input">
-              <option value="">Ora ana prokere</option>
+              <option value="">Tidak ada proker</option>
               <option v-for="p in projects" :key="p.id" :value="p.id">{{ p.title }}</option>
             </select>
           </label>
           <label>
             <span class="field-label">Deskripsi (opsional)</span>
-            <input v-model="form.description" placeholder="Catetan singkat bae" class="input" />
+            <input v-model="form.description" placeholder="Catatan singkat" class="input" />
           </label>
         </div>
         <div class="flex gap-2 pt-1">
           <button type="button" class="btn btn-quiet flex-1" @click="dialogOpen = false">Batal</button>
           <button type="submit" class="btn btn-primary flex-1" :disabled="saving">
-            {{ saving ? 'Lagi disimpen...' : editingId ? 'Simpen owahan-e' : 'Simpen bae' }}
+            {{ saving ? 'Menyimpan...' : editingId ? 'Simpan perubahan' : 'Simpan' }}
           </button>
         </div>
       </form>

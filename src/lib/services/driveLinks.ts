@@ -34,10 +34,10 @@ export async function listDriveLinks(filter: DriveLinkFilter = {}): Promise<Driv
 
 export async function createDriveLink(input: DriveLinkInput): Promise<DriveLink> {
   if (!isValidDriveUrl(input.url)) {
-    throw new Error('URL-e kudu tautan Google Drive/Docs sing nganggo https:// lho.')
+    throw new Error('URL harus berupa tautan Google Drive/Docs yang diawali https://.')
   }
   const { data: userData, error: userError } = await supabase.auth.getUser()
-  if (userError || !userData.user) throw new Error('Sesine wis ora berlaku. Mlebu maning bae ya.')
+  if (userError || !userData.user) throw new Error('Sesi sudah tidak berlaku. Silakan masuk lagi ya.')
   return unwrap(
     await supabase
       .from('medinfo_drive_links')
@@ -59,7 +59,7 @@ export async function updateDriveLink(id: string, patch: Partial<DriveLinkInput>
   if (typeof patch.title === 'string') clean.title = patch.title.trim()
   if (patch.url !== undefined) {
     if (!isValidDriveUrl(patch.url)) {
-      throw new Error('URL-e kudu tautan Google Drive/Docs sing nganggo https:// lho.')
+      throw new Error('URL harus berupa tautan Google Drive/Docs yang diawali https://.')
     }
     clean.url = normalizeUrl(patch.url)
   }

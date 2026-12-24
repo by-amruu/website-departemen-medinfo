@@ -5,7 +5,7 @@
 @source not "../tests";
 
 /* ----------------------------------------------------------------------------
-   Swiss Editorial — BEM Navy
+   Swiss Editorial - BEM Navy
    Kertas hangat, tinta hitam, satu aksen biru dongker, hairline sebagai pemisah.
    ---------------------------------------------------------------------------- */
 @theme {
@@ -109,7 +109,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Kotak penanda status — pengganti pill/badge berwarna. */
+  /* Kotak penanda status - pengganti pill/badge berwarna. */
   .mark {
     display: inline-block;
     flex-shrink: 0;

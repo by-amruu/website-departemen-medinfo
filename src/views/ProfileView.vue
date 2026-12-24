@@ -29,8 +29,8 @@ const auth = useAuthStore()
       </dl>
 
       <p class="mt-5 max-w-md text-xs leading-relaxed text-muted">
-        Catetan cilik: data ultah kanca-kanca BEM diinpute ning halaman
-        <RouterLink to="/anggota" class="link">Anggota BEM</RouterLink>, dudu nang kene.
+        Catatan singkat: data ulang tahun anggota BEM diinput di halaman
+        <RouterLink to="/anggota" class="link">Anggota BEM</RouterLink>, bukan di sini.
       </p>
     </section>
   </div>

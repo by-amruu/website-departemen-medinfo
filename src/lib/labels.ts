@@ -28,7 +28,7 @@ export const BEM_POSITION_LABEL: Record<BemPosition, string> = {
 }
 
 export function bemPositionLabel(position: BemPosition | null | undefined): string {
-  return position ? BEM_POSITION_LABEL[position] : 'Jabatan-e urung diisi'
+  return position ? BEM_POSITION_LABEL[position] : 'Jabatannya belum diisi'
 }
 
 export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
@@ -37,12 +37,12 @@ export const PROJECT_TYPE_LABEL: Record<ProjectType, string> = {
 }
 
 export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {
-  PERENCANAAN: 'Lagi direncanakna',
-  BERJALAN: 'Lagi jalan',
-  REVIEW: 'Lagi direview',
-  SELESAI: 'Wis rampung',
-  DITUNDA: 'Ditunda disit',
-  DIBATALKAN: 'Wis dibatalna',
+  PERENCANAAN: 'Sedang direncanakan',
+  BERJALAN: 'Berjalan',
+  REVIEW: 'Sedang direview',
+  SELESAI: 'Selesai',
+  DITUNDA: 'Ditunda dulu',
+  DIBATALKAN: 'Dibatalkan',
 }
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
@@ -52,9 +52,9 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
 }
 
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
-  TODO: 'Durung digarap',
-  DIKERJAKAN: 'Lagi digarap',
-  SELESAI: 'Wis rampung',
+  TODO: 'Belum dikerjakan',
+  DIKERJAKAN: 'Sedang dikerjakan',
+  SELESAI: 'Selesai',
 }
 
 export const DAY_CATEGORY_LABEL: Record<DayCategory, string> = {
@@ -63,10 +63,10 @@ export const DAY_CATEGORY_LABEL: Record<DayCategory, string> = {
 }
 
 export const CONTENT_STATUS_LABEL: Record<ContentStatus, string> = {
-  BELUM_DITUGASKAN: 'Durung ditugasi',
-  DITUGASKAN: 'Wis ditugasi',
-  PROSES_DESAIN: 'Lagi didesain',
-  REVIEW: 'Lagi direview',
-  SIAP_POSTING: 'Wis siap posting',
-  TERPOSTING: 'Wis terposting',
+  BELUM_DITUGASKAN: 'Belum ditugaskan',
+  DITUGASKAN: 'Sudah ditugaskan',
+  PROSES_DESAIN: 'Sedang didesain',
+  REVIEW: 'Sedang direview',
+  SIAP_POSTING: 'Siap posting',
+  TERPOSTING: 'Sudah terposting',
 }
