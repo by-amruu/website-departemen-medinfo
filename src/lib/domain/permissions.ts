@@ -42,16 +42,11 @@ export function canEditDriveLink(
   return isAdmin(actor) || link.created_by === actor.id
 }
 
-/** Tugas dapat diubah admin, atau assignee untuk kolom terbatas (status/catatan/link). */
-export function canUpdateTask(
-  actor: Actor | null | undefined,
-  task: { assignee_id: string | null },
-): boolean {
-  if (!actor || !actor.is_active) return false
-  return isAdmin(actor) || task.assignee_id === actor.id
+/** Tugas hanya dapat diubah admin (penanggung jawab berupa nama bebas tanpa akun). */
+export function canUpdateTask(actor: Actor | null | undefined): boolean {
+  return isAdmin(actor)
 }
 
-/** Kolom yang boleh diubah assignee non-admin pada sebuah tugas. */
-export const ASSIGNEE_EDITABLE_TASK_FIELDS = ['status', 'notes'] as const
+/** Kolom yang boleh diubah assignee non-admin pada modul konten (tanpa UI). */
 export const ASSIGNEE_EDITABLE_CONTENT_FIELDS = ['status', 'asset_link', 'ig_link', 'notes'] as const
 export const ASSIGNEE_EDITABLE_BIRTHDAY_FIELDS = ['status', 'asset_link', 'notes'] as const

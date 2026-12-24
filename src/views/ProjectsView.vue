@@ -2,7 +2,6 @@
 import { onMounted, ref, computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { listProjects, createProject } from '@/lib/services/projects'
-import { listProfiles } from '@/lib/services/profiles'
 import { formatDateId } from '@/lib/domain/dates'
 import {
   PROJECT_STATUS_LABEL,
@@ -11,11 +10,10 @@ import {
 } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastError, toastSuccess } from '@/lib/toast'
-import type { Priority, Profile, Project, ProjectStatus, ProjectType } from '@/lib/types'
+import type { Priority, Project, ProjectStatus, ProjectType } from '@/lib/types'
 
 const auth = useAuthStore()
 const projects = ref<Project[]>([])
-const members = ref<Profile[]>([])
 const loading = ref(true)
 const error = ref('')
 
@@ -28,7 +26,7 @@ const form = ref({
   description: '',
   type: 'MEDINFO' as ProjectType,
   priority: 'SEDANG' as Priority,
-  owner_id: '',
+  owner_name: '',
   start_date: '',
   end_date: '',
 })
@@ -39,18 +37,11 @@ const filtered = computed(() =>
   ),
 )
 
-function memberName(id: string | null | undefined): string {
-  if (!id) return '-'
-  return members.value.find((m) => m.id === id)?.name ?? '-'
-}
-
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [p, m] = await Promise.all([listProjects(), listProfiles(false)])
-    projects.value = p
-    members.value = m
+    projects.value = await listProjects()
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -65,12 +56,12 @@ async function submit() {
       description: form.value.description || null,
       type: form.value.type,
       priority: form.value.priority,
-      owner_id: form.value.owner_id || null,
+      owner_name: form.value.owner_name || null,
       start_date: form.value.start_date || null,
       end_date: form.value.end_date || null,
     })
     toastSuccess(`Proker "${created.title}" dibuat.`)
-    form.value = { title: '', description: '', type: 'MEDINFO', priority: 'SEDANG', owner_id: '', start_date: '', end_date: '' }
+    form.value = { title: '', description: '', type: 'MEDINFO', priority: 'SEDANG', owner_name: '', start_date: '', end_date: '' }
     showForm.value = false
     await load()
   } catch (e) {
@@ -109,10 +100,11 @@ onMounted(load)
           </select>
         </label>
         <label>Penanggung jawab
-          <select v-model="form.owner_id" class="ml-1 rounded border px-2 py-1">
-            <option value="">-</option>
-            <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }}</option>
-          </select>
+          <input
+            v-model="form.owner_name"
+            placeholder="Ketik nama orang"
+            class="ml-1 rounded border px-2 py-1"
+          />
         </label>
       </div>
       <div class="flex flex-wrap gap-3 text-sm">
@@ -161,7 +153,7 @@ onMounted(load)
             <td class="px-3 py-2">{{ PROJECT_TYPE_LABEL[p.type] }}</td>
             <td class="px-3 py-2">{{ PROJECT_STATUS_LABEL[p.status] }}</td>
             <td class="px-3 py-2">{{ PRIORITY_LABEL[p.priority] }}</td>
-            <td class="px-3 py-2">{{ memberName(p.owner_id) }}</td>
+            <td class="px-3 py-2">{{ p.owner_name || '-' }}</td>
             <td class="px-3 py-2">{{ p.end_date ? formatDateId(p.end_date) : '-' }}</td>
             <td class="px-3 py-2">{{ p.progress }}%</td>
           </tr>

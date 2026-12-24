@@ -40,6 +40,7 @@ supabase/migrations/
   0001_init.sql                       # skema awal (prefix medinfo_) + RLS + guard trigger
   0002_wapresma_role.sql              # tambah role WAPRESMA (admin)
   0003_bem_members_and_cleanup.sql    # katalog medinfo_bem_members + hapus tabel reminder WA/tugas ultah lama
+  0004_manual_project_task_people.sql # PIC proker & penanggung jawab tugas jadi teks manual (owner_name/assignee_name)
 src/
   components/ToastHost.vue  # host toast global (sukses/gagal/konfirmasi)
   lib/
@@ -83,9 +84,11 @@ npm run build
    - `supabase/migrations/0001_init.sql`
    - `supabase/migrations/0002_wapresma_role.sql`
    - `supabase/migrations/0003_bem_members_and_cleanup.sql`
+   - `supabase/migrations/0004_manual_project_task_people.sql`
    - Semua objek berprefix `medinfo_`: `medinfo_profiles`, `medinfo_projects`, `medinfo_project_tasks`, `medinfo_project_updates`, `medinfo_important_days`, `medinfo_content_assignments`, `medinfo_drive_links`, `medinfo_bem_members`, beserta fungsi/trigger/policy/index-nya.
    - `0002_wapresma_role.sql` menambahkan role `WAPRESMA` dan menyetarakannya dengan Presma/Kadep sebagai admin.
    - `0003_bem_members_and_cleanup.sql` membuat katalog Anggota BEM dan menghapus tabel lama `medinfo_birthday_tasks`, `medinfo_reminder_logs`, `medinfo_reminder_settings`.
+   - `0004_manual_project_task_people.sql` mengganti `owner_id` proker → `owner_name` dan `assignee_id` tugas → `assignee_name` (teks nama bebas, data lama di-backfill dari profil; update tugas kini khusus admin).
    - Trigger `on_auth_user_created_medinfo` di `auth.users` **hanya** membuat profil untuk user dengan metadata `"medinfo_user": true`, sehingga akun portofolio tidak ikut terdaftar di Medinfo.
 3. Pastikan provider Email aktif di **Authentication → Providers**. Sebaiknya matikan pendaftaran publik (**Allow new users to sign up** nonaktif).
 4. **Akun admin:** buat/promosikan admin lewat script lokal:
@@ -110,8 +113,12 @@ npm run build
 
 ### Role
 - `PRESMA`, `WAPRESMA`, `KADEP`: setara (admin) — kelola proker, tugas, hari besar, data Anggota BEM, drive link, tandai desain ucapan, lihat semua data & semua notifikasi.
-- `ANGGOTA` (Anggota Medinfo): lihat semua data; update status/catatan tugas miliknya; tambah drive link dan kelola miliknya sendiri.
+- `ANGGOTA` (Anggota Medinfo): lihat semua data; tambah drive link dan kelola miliknya sendiri. Edit tugas kini khusus admin karena penanggung jawab berupa nama bebas.
 - Aturan ditegakkan di tiga lapis: service, RLS, dan guard trigger database.
+
+### Proker & Tugas
+- **Penanggung jawab (PIC) proker** dan **penanggung jawab tugas** diketik manual sebagai nama orang (tidak butuh akun login). Data lama otomatis dipindahkan dari nama profil lewat migrasi `0004`.
+- Halaman **Dashboard** menampilkan kartu & daftar **Tugas aktif** (semua tugas yang belum selesai) lengkap dengan nama proker, penanggung jawab, status, dan jatuh tempo; admin bisa menandai selesai langsung dari Dashboard.
 
 ### Anggota BEM (data ulang tahun & desain ucapan)
 - Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (`Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Anggota BEM`). Tidak ada email, kata sandi, nomor WA, maupun tahun lahir.
@@ -127,7 +134,7 @@ npm run build
   - Deadline proker: **H-3, H-1, H-0** (status bukan Selesai/Dibatalkan).
   - Deadline tugas: **H-3, H-1, H-0** (status bukan Selesai).
   - Ulang tahun anggota BEM: **H-1, H-0** (khusus admin, dilewati bila desain tahun ini sudah ditandai selesai).
-- Admin melihat semua notifikasi; anggota non-admin hanya deadline proker/tugas yang menjadi tanggung jawabnya.
+- Semua pengguna aktif melihat notifikasi deadline proker/tugas; notifikasi ulang tahun anggota BEM khusus admin.
 - Tampilan: tombol **ikon bulat** di kanan judul Dashboard dengan badge angka + keterangan `N notifikasi`; klik membuka daftar notifikasi dengan tautan ke modul terkait.
 
 ### Toast (semua feedback aksi)

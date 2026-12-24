@@ -54,7 +54,8 @@ export interface Project {
   priority: Priority
   start_date: string | null
   end_date: string | null
-  owner_id: string | null
+  /** Nama penanggung jawab (diketik manual, tanpa akun login). */
+  owner_name: string | null
   progress: number
   created_by: string | null
   created_at: string
@@ -65,7 +66,8 @@ export interface ProjectTask {
   id: string
   project_id: string
   title: string
-  assignee_id: string | null
+  /** Nama penanggung jawab tugas (diketik manual, tanpa akun login). */
+  assignee_name: string | null
   due_date: string | null
   status: TaskStatus
   notes: string | null

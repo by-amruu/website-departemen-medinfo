@@ -21,7 +21,7 @@ export interface ProjectInput {
   priority?: Priority
   start_date?: string | null
   end_date?: string | null
-  owner_id?: string | null
+  owner_name?: string | null
   progress?: number
 }
 
@@ -46,7 +46,12 @@ export async function createProject(input: ProjectInput): Promise<Project> {
   return unwrap(
     await supabase
       .from('medinfo_projects')
-      .insert({ ...base, ...normalized, title: input.title.trim() })
+      .insert({
+        ...base,
+        ...normalized,
+        title: input.title.trim(),
+        owner_name: input.owner_name?.trim() || null,
+      })
       .select('*')
       .single(),
   )
@@ -59,6 +64,7 @@ export async function updateProject(id: string, patch: Partial<ProjectInput>): P
   const normalized = normalizeProjectStatus(nextStatus, nextProgress)
   const clean: Record<string, unknown> = { ...patch, ...normalized }
   if (typeof patch.title === 'string') clean.title = patch.title.trim()
+  if (patch.owner_name !== undefined) clean.owner_name = patch.owner_name?.trim() || null
   return unwrap(
     await supabase.from('medinfo_projects').update(clean).eq('id', id).select('*').single(),
   )
@@ -76,7 +82,7 @@ export async function deleteProject(id: string): Promise<void> {
 export interface TaskInput {
   project_id: string
   title: string
-  assignee_id?: string | null
+  assignee_name?: string | null
   due_date?: string | null
   status?: TaskStatus
   notes?: string | null
@@ -92,14 +98,21 @@ export async function createTask(input: TaskInput): Promise<ProjectTask> {
   return unwrap(
     await supabase
       .from('medinfo_project_tasks')
-      .insert({ ...input, title: input.title.trim() })
+      .insert({
+        ...input,
+        title: input.title.trim(),
+        assignee_name: input.assignee_name?.trim() || null,
+      })
       .select('*')
       .single(),
   )
 }
 
 export async function updateTask(id: string, patch: Partial<TaskInput>): Promise<ProjectTask> {
-  return unwrap(await supabase.from('medinfo_project_tasks').update(patch).eq('id', id).select('*').single())
+  const clean: Record<string, unknown> = { ...patch }
+  if (typeof patch.title === 'string') clean.title = patch.title.trim()
+  if (patch.assignee_name !== undefined) clean.assignee_name = patch.assignee_name?.trim() || null
+  return unwrap(await supabase.from('medinfo_project_tasks').update(clean).eq('id', id).select('*').single())
 }
 
 export async function deleteTask(id: string): Promise<void> {

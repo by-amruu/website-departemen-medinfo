@@ -55,7 +55,7 @@ const projectForm = reactive({
   type: 'MEDINFO' as ProjectType,
   status: 'PERENCANAAN' as ProjectStatus,
   priority: 'SEDANG' as Priority,
-  owner_id: '',
+  owner_name: '',
   start_date: '',
   end_date: '',
   progress: 0,
@@ -66,8 +66,8 @@ const statusOptions = computed<ProjectStatus[]>(() => {
   return [...new Set([project.value.status, ...PROJECT_TRANSITIONS[project.value.status]])]
 })
 
-const taskForm = reactive({ title: '', assignee_id: '', due_date: '' })
-const taskEdits = reactive<Record<string, { title: string; assignee_id: string; due_date: string; status: TaskStatus; notes: string }>>({})
+const taskForm = reactive({ title: '', assignee_name: '', due_date: '' })
+const taskEdits = reactive<Record<string, { title: string; assignee_name: string; due_date: string; status: TaskStatus; notes: string }>>({})
 const updateForm = reactive({ content: '', progress: '' })
 
 const today = wibToday()
@@ -78,11 +78,11 @@ function memberName(id: string | null | undefined): string {
 }
 
 function editTask(id: string) {
-  return taskEdits[id] as { title: string; assignee_id: string; due_date: string; status: TaskStatus; notes: string }
+  return taskEdits[id] as { title: string; assignee_name: string; due_date: string; status: TaskStatus; notes: string }
 }
 
-function canEditTask(task: ProjectTask): boolean {
-  return auth.admin || task.assignee_id === auth.profile?.id
+function canEditTask(_task: ProjectTask): boolean {
+  return auth.admin
 }
 
 function taskStatusOptions(task: ProjectTask): TaskStatus[] {
@@ -96,7 +96,7 @@ function applyProject(p: Project) {
   projectForm.type = p.type
   projectForm.status = p.status
   projectForm.priority = p.priority
-  projectForm.owner_id = p.owner_id ?? ''
+  projectForm.owner_name = p.owner_name ?? ''
   projectForm.start_date = p.start_date ?? ''
   projectForm.end_date = p.end_date ?? ''
   projectForm.progress = p.progress
@@ -120,7 +120,7 @@ async function load() {
     for (const task of t) {
       taskEdits[task.id] = {
         title: task.title,
-        assignee_id: task.assignee_id ?? '',
+        assignee_name: task.assignee_name ?? '',
         due_date: task.due_date ?? '',
         status: task.status,
         notes: task.notes ?? '',
@@ -150,7 +150,7 @@ function saveProject() {
       type: projectForm.type,
       status: projectForm.status,
       priority: projectForm.priority,
-      owner_id: projectForm.owner_id || null,
+      owner_name: projectForm.owner_name || null,
       start_date: projectForm.start_date || null,
       end_date: projectForm.end_date || null,
       progress: Number(projectForm.progress),
@@ -176,11 +176,11 @@ function addTask() {
     await createTask({
       project_id: projectId.value,
       title: taskForm.title,
-      assignee_id: taskForm.assignee_id || null,
+      assignee_name: taskForm.assignee_name || null,
       due_date: taskForm.due_date || null,
     })
     taskForm.title = ''
-    taskForm.assignee_id = ''
+    taskForm.assignee_name = ''
     taskForm.due_date = ''
     await load()
   }, 'Tugas ditambahkan.')
@@ -193,7 +193,7 @@ function saveTask(task: ProjectTask) {
     if (auth.admin) {
       await updateTask(task.id, {
         title: edit.title,
-        assignee_id: edit.assignee_id || null,
+        assignee_name: edit.assignee_name || null,
         due_date: edit.due_date || null,
         status: edit.status,
         notes: edit.notes || null,
@@ -285,10 +285,11 @@ onMounted(load)
               </select>
             </label>
             <label>PIC
-              <select v-model="projectForm.owner_id" class="ml-1 rounded border px-2 py-1">
-                <option value="">-</option>
-                <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }}</option>
-              </select>
+              <input
+                v-model="projectForm.owner_name"
+                placeholder="Ketik nama orang"
+                class="ml-1 rounded border px-2 py-1"
+              />
             </label>
           </div>
           <div class="flex flex-wrap gap-3 text-sm">
@@ -299,7 +300,7 @@ onMounted(load)
           <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-sm text-white">Simpan perubahan</button>
         </form>
         <p v-else class="text-sm text-gray-600">
-          PIC: {{ memberName(project.owner_id) }}
+          PIC: {{ project.owner_name || '-' }}
           <span v-if="project.start_date || project.end_date">
             · {{ project.start_date ? formatDateId(project.start_date) : '?' }} – {{ project.end_date ? formatDateId(project.end_date) : '?' }}
           </span>
@@ -319,18 +320,19 @@ onMounted(load)
           </div>
           <div class="flex flex-wrap items-end gap-3 text-sm">
             <template v-if="auth.admin">
-              <label>Assignee
-                <select v-model="editTask(task.id).assignee_id" class="ml-1 rounded border px-2 py-1">
-                  <option value="">-</option>
-                  <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }}</option>
-                </select>
+              <label>Penanggung jawab
+                <input
+                  v-model="editTask(task.id).assignee_name"
+                  placeholder="Ketik nama orang"
+                  class="ml-1 rounded border px-2 py-1"
+                />
               </label>
               <label>Jatuh tempo
                 <input v-model="editTask(task.id).due_date" type="date" class="ml-1 rounded border px-2 py-1" />
               </label>
             </template>
             <span v-else class="text-xs text-gray-500">
-              Assignee: {{ memberName(task.assignee_id) }}
+              Penanggung jawab: {{ task.assignee_name || '-' }}
               <span v-if="task.due_date"> · jatuh tempo {{ formatDateId(task.due_date) }}</span>
             </span>
             <template v-if="canEditTask(task)">
@@ -363,11 +365,12 @@ onMounted(load)
 
         <form v-if="auth.admin" class="flex flex-wrap items-end gap-3 text-sm" @submit.prevent="addTask">
           <input v-model="taskForm.title" required placeholder="Judul tugas baru" class="flex-1 rounded border px-2 py-1" />
-          <label>Assignee
-            <select v-model="taskForm.assignee_id" class="ml-1 rounded border px-2 py-1">
-              <option value="">-</option>
-              <option v-for="m in members" :key="m.id" :value="m.id">{{ m.name }}</option>
-            </select>
+          <label>Penanggung jawab
+            <input
+              v-model="taskForm.assignee_name"
+              placeholder="Ketik nama orang"
+              class="ml-1 rounded border px-2 py-1"
+            />
           </label>
           <label>Jatuh tempo <input v-model="taskForm.due_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
           <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-white">Tambah tugas</button>

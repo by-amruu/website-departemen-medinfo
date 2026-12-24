@@ -13,7 +13,6 @@ export interface NotificationProjectRef {
   title: string
   end_date: string | null
   status: ProjectStatus
-  owner_id: string | null
 }
 
 export interface NotificationTaskRef {
@@ -22,7 +21,6 @@ export interface NotificationTaskRef {
   title: string
   due_date: string | null
   status: TaskStatus
-  assignee_id: string | null
 }
 
 export interface NotificationBirthdayRef {
@@ -36,9 +34,8 @@ export interface NotificationBirthdayRef {
 
 export interface NotificationSource {
   today: string
-  /** Admin melihat semua notifikasi; non-admin hanya proker/tugas miliknya. */
+  /** Admin juga melihat notifikasi ulang tahun anggota BEM. */
   isAdmin: boolean
-  actorId: string | null
   projects: NotificationProjectRef[]
   tasks: NotificationTaskRef[]
   members: NotificationBirthdayRef[]
@@ -61,15 +58,17 @@ const CLOSED_PROJECT_STATUSES: ProjectStatus[] = ['SELESAI', 'DIBATALKAN']
  * Notifikasi yang "jatuh" tepat hari ini (WIB):
  * - deadline proker & deadline tugas pada H-3 / H-1 / H-0 (belum selesai/dibatalkan)
  * - ulang tahun anggota BEM pada H-1 / H-0 (khusus admin, dilewati bila desain tahun ini sudah selesai)
+ *
+ * Penanggung jawab kini berupa nama bebas (tanpa akun), jadi semua pengguna aktif
+ * melihat deadline proker/tugas; notifikasi ulang tahun tetap khusus admin.
  */
 export function buildDashboardNotifications(source: NotificationSource): DashboardNotification[] {
-  const { today, isAdmin, actorId, projects, tasks, members } = source
+  const { today, isAdmin, projects, tasks, members } = source
   const items: DashboardNotification[] = []
 
   for (const project of projects) {
     if (!project.end_date) continue
     if (CLOSED_PROJECT_STATUSES.includes(project.status)) continue
-    if (!isAdmin && project.owner_id !== actorId) continue
     const days = diffDays(today, project.end_date)
     if (!PROJECT_DEADLINE_DAYS.includes(days)) continue
     items.push({
@@ -84,7 +83,6 @@ export function buildDashboardNotifications(source: NotificationSource): Dashboa
 
   for (const task of tasks) {
     if (!task.due_date || task.status === 'SELESAI') continue
-    if (!isAdmin && task.assignee_id !== actorId) continue
     const days = diffDays(today, task.due_date)
     if (!TASK_DEADLINE_DAYS.includes(days)) continue
     items.push({

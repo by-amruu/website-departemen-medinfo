@@ -30,22 +30,29 @@ const upcomingDeadlines = computed(() =>
     .sort((a, b) => (a.end_date! < b.end_date! ? -1 : 1))
     .slice(0, 5),
 )
-const myTasks = computed(() =>
+const activeTasks = computed(() =>
   tasks.value
-    .filter((t) => t.assignee_id === auth.profile?.id && t.status !== 'SELESAI')
-    .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999')),
+    .filter((t) => t.status !== 'SELESAI')
+    .sort(
+      (a, b) =>
+        (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') ||
+        a.title.localeCompare(b.title, 'id'),
+    ),
 )
 const upcomingBirthdays = computed(() => upcomingBemBirthdays(members.value, today, 30))
 const notifications = computed(() =>
   buildDashboardNotifications({
     today,
     isAdmin: auth.admin,
-    actorId: auth.profile?.id ?? null,
     projects: projects.value,
     tasks: tasks.value,
     members: members.value,
   }),
 )
+
+function projectTitle(projectId: string): string {
+  return projects.value.find((p) => p.id === projectId)?.title ?? 'Proker'
+}
 
 async function load() {
   loading.value = true
@@ -149,8 +156,8 @@ onMounted(load)
         <div class="text-2xl font-semibold">{{ activeProjects.length }}</div>
       </div>
       <div class="rounded border bg-white p-3">
-        <div class="text-xs text-gray-500">Tugas saya</div>
-        <div class="text-2xl font-semibold">{{ myTasks.length }}</div>
+        <div class="text-xs text-gray-500">Tugas aktif</div>
+        <div class="text-2xl font-semibold">{{ activeTasks.length }}</div>
       </div>
       <div class="rounded border bg-white p-3">
         <div class="text-xs text-gray-500">Ulang tahun 30 hari</div>
@@ -166,13 +173,17 @@ onMounted(load)
 
     <div v-else class="grid gap-4 lg:grid-cols-2">
       <section class="rounded border bg-white p-4">
-        <h2 class="mb-2 font-semibold">Tugas saya</h2>
-        <p v-if="myTasks.length === 0" class="text-sm text-gray-500">Tidak ada tugas aktif.</p>
+        <h2 class="mb-2 font-semibold">Tugas aktif</h2>
+        <p v-if="activeTasks.length === 0" class="text-sm text-gray-500">Tidak ada tugas aktif.</p>
         <ul v-else class="space-y-2">
-          <li v-for="t in myTasks" :key="t.id" class="flex items-start justify-between gap-2 text-sm">
+          <li v-for="t in activeTasks" :key="t.id" class="flex items-start justify-between gap-2 text-sm">
             <div>
-              <div class="font-medium">{{ t.title }}</div>
+              <div class="font-medium">
+                <RouterLink :to="`/proker/${t.project_id}`" class="hover:underline">{{ t.title }}</RouterLink>
+              </div>
               <div class="text-xs text-gray-500">
+                {{ projectTitle(t.project_id) }} ·
+                {{ t.assignee_name ? `Penanggung jawab: ${t.assignee_name}` : 'Belum ada penanggung jawab' }} ·
                 {{ TASK_STATUS_LABEL[t.status] }}
                 <span v-if="t.due_date" :class="t.due_date < today ? 'text-red-600' : ''">
                   · jatuh tempo {{ formatDateId(t.due_date) }}{{ t.due_date < today ? ' (terlambat)' : '' }}
@@ -180,7 +191,7 @@ onMounted(load)
               </div>
             </div>
             <button
-              v-if="canTransitionTask(t.status, 'SELESAI')"
+              v-if="auth.admin && canTransitionTask(t.status, 'SELESAI')"
               class="shrink-0 rounded border px-2 py-1 text-xs"
               @click="completeTask(t)"
             >

@@ -27,14 +27,14 @@ describe('permissions', () => {
     expect(isAdmin(kadepNonaktif)).toBe(false)
     expect(isAdmin(wapresmaNonaktif)).toBe(false)
     expect(canCreateDriveLink(anggotaNonaktif)).toBe(false)
-    expect(canUpdateTask(kadepNonaktif, { assignee_id: 'u5' })).toBe(false)
+    expect(canUpdateTask(kadepNonaktif)).toBe(false)
   })
 
-  it('tugas hanya bisa diubah admin atau assignee-nya', () => {
-    expect(canUpdateTask(kadep, { assignee_id: 'u3' })).toBe(true)
-    expect(canUpdateTask(anggota, { assignee_id: 'u3' })).toBe(true)
-    expect(canUpdateTask(anggota, { assignee_id: 'u2' })).toBe(false)
-    expect(canUpdateTask(anggota, { assignee_id: null })).toBe(false)
+  it('tugas hanya bisa diubah admin', () => {
+    expect(canUpdateTask(kadep)).toBe(true)
+    expect(canUpdateTask(wapresma)).toBe(true)
+    expect(canUpdateTask(anggota)).toBe(false)
+    expect(canUpdateTask(null)).toBe(false)
   })
 
   it('drive link: anggota bisa tambah, edit hanya milik sendiri', () => {
