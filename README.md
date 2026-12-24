@@ -118,7 +118,7 @@ npm run build
 
 ### Proker & Tugas
 - **Penanggung jawab (PIC) proker** dan **penanggung jawab tugas** diketik manual sebagai nama orang (tidak butuh akun login). Data lama otomatis dipindahkan dari nama profil lewat migrasi `0004`.
-- Halaman **Dashboard** menampilkan kartu & daftar **Tugas aktif** (semua tugas yang belum selesai) lengkap dengan nama proker, penanggung jawab, status, dan jatuh tempo; admin bisa menandai selesai langsung dari Dashboard.
+- Halaman **Dashboard** menampilkan kartu proker aktif, deadline proker terdekat, ulang tahun terdekat, notifikasi hari ini, dan ikon lonceng notifikasi. Blok tugas di Dashboard dihapus; pengelolaan tugas tetap ada di detail proker.
 
 ### Anggota BEM (data ulang tahun & desain ucapan)
 - Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (`Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Anggota BEM`). Tidak ada email, kata sandi, nomor WA, maupun tahun lahir.

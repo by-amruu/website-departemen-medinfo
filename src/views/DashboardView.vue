@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { listProjects, listTasks, updateTask } from '@/lib/services/projects'
+import { listProjects, listTasks } from '@/lib/services/projects'
 import { listBemMembers } from '@/lib/services/bemMembers'
 import { formatDateId, formatDayMonthId, wibToday } from '@/lib/domain/dates'
 import { upcomingBemBirthdays } from '@/lib/domain/bemBirthdays'
 import { buildDashboardNotifications } from '@/lib/domain/dashboardNotifications'
-import { PROJECT_TYPE_LABEL, TASK_STATUS_LABEL } from '@/lib/labels'
+import { PROJECT_TYPE_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
-import { toastError, toastSuccess } from '@/lib/toast'
-import { canTransitionTask } from '@/lib/domain/workflow'
 import type { Project, ProjectTask, BemMember } from '@/lib/types'
 
 const auth = useAuthStore()
@@ -30,15 +28,6 @@ const upcomingDeadlines = computed(() =>
     .sort((a, b) => (a.end_date! < b.end_date! ? -1 : 1))
     .slice(0, 5),
 )
-const activeTasks = computed(() =>
-  tasks.value
-    .filter((t) => t.status !== 'SELESAI')
-    .sort(
-      (a, b) =>
-        (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') ||
-        a.title.localeCompare(b.title, 'id'),
-    ),
-)
 const upcomingBirthdays = computed(() => upcomingBemBirthdays(members.value, today, 30))
 const notifications = computed(() =>
   buildDashboardNotifications({
@@ -49,10 +38,6 @@ const notifications = computed(() =>
     members: members.value,
   }),
 )
-
-function projectTitle(projectId: string): string {
-  return projects.value.find((p) => p.id === projectId)?.title ?? 'Proker'
-}
 
 async function load() {
   loading.value = true
@@ -66,17 +51,6 @@ async function load() {
     loadError.value = errorMessage(e)
   } finally {
     loading.value = false
-  }
-}
-
-async function completeTask(task: ProjectTask) {
-  try {
-    if (!canTransitionTask(task.status, 'SELESAI')) throw new Error('Status tugas tidak dapat langsung diselesaikan')
-    await updateTask(task.id, { status: 'SELESAI' })
-    toastSuccess(`Tugas "${task.title}" ditandai selesai.`)
-    await load()
-  } catch (e) {
-    toastError(errorMessage(e))
   }
 }
 
@@ -150,14 +124,10 @@ onMounted(load)
 
     <p v-if="loadError" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ loadError }}</p>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-3 sm:grid-cols-3">
       <div class="rounded border bg-white p-3">
         <div class="text-xs text-gray-500">Proker aktif</div>
         <div class="text-2xl font-semibold">{{ activeProjects.length }}</div>
-      </div>
-      <div class="rounded border bg-white p-3">
-        <div class="text-xs text-gray-500">Tugas aktif</div>
-        <div class="text-2xl font-semibold">{{ activeTasks.length }}</div>
       </div>
       <div class="rounded border bg-white p-3">
         <div class="text-xs text-gray-500">Ulang tahun 30 hari</div>
@@ -172,35 +142,6 @@ onMounted(load)
     <p v-if="loading" class="text-sm text-gray-500">Memuat data...</p>
 
     <div v-else class="grid gap-4 lg:grid-cols-2">
-      <section class="rounded border bg-white p-4">
-        <h2 class="mb-2 font-semibold">Tugas aktif</h2>
-        <p v-if="activeTasks.length === 0" class="text-sm text-gray-500">Tidak ada tugas aktif.</p>
-        <ul v-else class="space-y-2">
-          <li v-for="t in activeTasks" :key="t.id" class="flex items-start justify-between gap-2 text-sm">
-            <div>
-              <div class="font-medium">
-                <RouterLink :to="`/proker/${t.project_id}`" class="hover:underline">{{ t.title }}</RouterLink>
-              </div>
-              <div class="text-xs text-gray-500">
-                {{ projectTitle(t.project_id) }} ·
-                {{ t.assignee_name ? `Penanggung jawab: ${t.assignee_name}` : 'Belum ada penanggung jawab' }} ·
-                {{ TASK_STATUS_LABEL[t.status] }}
-                <span v-if="t.due_date" :class="t.due_date < today ? 'text-red-600' : ''">
-                  · jatuh tempo {{ formatDateId(t.due_date) }}{{ t.due_date < today ? ' (terlambat)' : '' }}
-                </span>
-              </div>
-            </div>
-            <button
-              v-if="auth.admin && canTransitionTask(t.status, 'SELESAI')"
-              class="shrink-0 rounded border px-2 py-1 text-xs"
-              @click="completeTask(t)"
-            >
-              Tandai selesai
-            </button>
-          </li>
-        </ul>
-      </section>
-
       <section class="rounded border bg-white p-4">
         <h2 class="mb-2 font-semibold">Deadline proker terdekat</h2>
         <p v-if="upcomingDeadlines.length === 0" class="text-sm text-gray-500">Belum ada deadline mendatang.</p>
