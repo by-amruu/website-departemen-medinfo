@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, reactive } from 'vue'
+import { onBeforeUnmount, onMounted, ref, computed, reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import gsap from 'gsap'
 import { useAuthStore } from '@/stores/auth'
 import {
   getProject,
@@ -25,6 +26,7 @@ import {
 import { wibToday } from '@/lib/domain/dates'
 import { errorMessage } from '@/lib/ui'
 import { toastConfirm, toastError, toastSuccess } from '@/lib/toast'
+import { prefersReducedMotion, useAppearOnReady, useRowReveal } from '@/lib/motion'
 import type {
   Priority,
   Profile,
@@ -43,6 +45,11 @@ const projectId = computed(() => String(route.params.id))
 
 const loading = ref(true)
 const error = ref('')
+
+const rootRef = ref<HTMLElement | null>(null)
+const progressBar = ref<HTMLElement | null>(null)
+const taskListRef = ref<HTMLElement | null>(null)
+const updatesRef = ref<HTMLElement | null>(null)
 
 const project = ref<Project | null>(null)
 const members = ref<Profile[]>([])
@@ -252,12 +259,46 @@ function addUpdate() {
   }, 'Update progres ditambahkan.')
 }
 
+// Bar progres di kepala proker: tumbuh dari posisi sebelumnya menuju progres terbaru.
+let shownProgress = 0
+watch(
+  () => project.value?.progress,
+  async (progress) => {
+    if (progress === undefined || progress === null) return
+    await nextTick()
+    const el = progressBar.value
+    if (!el) return
+    const prev = shownProgress
+    shownProgress = progress
+    if (prefersReducedMotion()) {
+      gsap.set(el, { scaleX: 1 })
+      return
+    }
+    if (prev === progress) return
+    const fromScale = progress > 0 ? Math.min(1, prev / progress) : 0
+    gsap.fromTo(
+      el,
+      { scaleX: fromScale },
+      { scaleX: 1, duration: 0.75, ease: 'power3.out', overwrite: 'auto' },
+    )
+  },
+  { flush: 'post' },
+)
+
+useAppearOnReady(rootRef, () => !loading.value && !!project.value)
+useRowReveal(taskListRef, () => tasks.value.map((t) => t.id).join('|'))
+useRowReveal(updatesRef, () => updates.value.map((u) => u.id).join('|'))
+
 onMounted(load)
+
+onBeforeUnmount(() => {
+  if (progressBar.value) gsap.killTweensOf(progressBar.value)
+})
 </script>
 
 <template>
-  <div class="space-y-8">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+  <div ref="rootRef" class="space-y-8">
+    <div data-reveal class="flex flex-wrap items-center justify-between gap-3">
       <RouterLink to="/proker" class="eyebrow transition-colors hover:text-navy">← Daftar proker</RouterLink>
       <button v-if="auth.admin" type="button" class="btn btn-danger btn-sm" @click="removeProject">
         Hapus proker
@@ -269,7 +310,7 @@ onMounted(load)
 
     <template v-else-if="project">
       <!-- Kepala proker -->
-      <header class="space-y-4">
+      <header data-appear class="space-y-4">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span class="eyebrow">{{ PROJECT_TYPE_LABEL[project.type] }}</span>
           <span class="text-rule" aria-hidden="true">/</span>
@@ -302,13 +343,21 @@ onMounted(load)
           </div>
         </dl>
 
+        <div class="h-[3px] w-full overflow-hidden bg-rule" aria-hidden="true">
+          <div
+            ref="progressBar"
+            class="h-full origin-left bg-navy"
+            :style="{ width: `${project.progress}%` }"
+          ></div>
+        </div>
+
         <p v-if="!auth.admin" class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
           {{ project.description || 'Tidak ada deskripsi.' }}
         </p>
       </header>
 
       <!-- Form edit proker (admin) -->
-      <form v-if="auth.admin" class="ledger space-y-5 pt-4" @submit.prevent="saveProject">
+      <form v-if="auth.admin" data-appear class="ledger space-y-5 pt-4" @submit.prevent="saveProject">
         <h2 class="section-title">Ubah proker</h2>
         <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-12">
           <label class="sm:col-span-2 lg:col-span-12">
@@ -361,7 +410,7 @@ onMounted(load)
       </form>
 
       <!-- Tugas -->
-      <section class="ledger pt-4">
+      <section data-appear class="ledger pt-4">
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">Pekerjaan</p>
@@ -387,7 +436,7 @@ onMounted(load)
             </div>
           </div>
 
-          <ol>
+          <ol ref="taskListRef">
             <li
               v-for="(task, idx) in tasks"
               :key="task.id"
@@ -489,7 +538,7 @@ onMounted(load)
       </section>
 
       <!-- Riwayat update -->
-      <section class="ledger pt-4">
+      <section data-appear class="ledger pt-4">
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">Catatan</p>
@@ -521,10 +570,11 @@ onMounted(load)
         </form>
 
         <p v-if="updates.length === 0" class="mt-4 text-sm text-muted">Belum ada update.</p>
-        <ul v-else class="mt-2">
+        <ul v-else ref="updatesRef" class="mt-2">
           <li
             v-for="u in updates"
             :key="u.id"
+            data-row
             class="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[11rem_1fr]"
           >
             <div>

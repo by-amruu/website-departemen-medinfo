@@ -31,13 +31,23 @@ Tidak ada integrasi WhatsApp (Fonnte), cron, impor CSV, atau kelola akun lewat U
 - **Database & Auth:** Supabase (Postgres + Supabase Auth + RLS)
 - **Hosting:** Vercel (free tier) dengan repo di GitHub — hanya frontend statis, tanpa Vercel Functions
 
+## Gerak & Interaksi (GSAP)
+Semua animasi memakai **GSAP 3** (`src/lib/motion.ts`) dan otomatis nonaktif bila pengguna memilih *prefers-reduced-motion*. Efeknya dibuat halus dan tidak menutupi keterbacaan informasi:
+- **Perpindahan halaman:** konten keluar cepat, lalu blok bertanda `data-reveal` masuk bertahap (fade + geser naik); blok yang menunggu data memakai `data-appear`; baris tabel/daftar muncul bergantian (`useRowReveal`).
+- **Hover & tekan:** baris `[data-row]` bergeser halus dengan latar biru dongker sangat tipis; tombol `.btn` mengecil saat ditekan lalu memantul lembut; nomor menu di rail bergeser saat hover; logo BEM sedikit miring & membesar.
+- **Dashboard:** angka metrik menghitung naik, lonceng bergetar sekali saat ada notifikasi, badge membesar muncul, panel notifikasi terbuka dengan stagger item.
+- **Login:** judul besar muncul per baris (mask reveal), metadata & field form bertahap, dan judul bereaksi halus mengikuti gerak kursor (parallax ringan).
+- **Detail proker:** bar progres tumbuh dari nilai sebelumnya ke progres terbaru.
+- **Pop-up formulir:** latar gelap fade, panel muncul dengan scale + geser, isi formulir menyusul halus; keluar dengan animasi cepat.
+
 ## Arah Visual — Swiss Editorial (BEM Navy)
 
 - **Prinsip:** grid asimetris, tipografi sebagai hierarki, hairline sebagai pemisah, tanpa kartu membulat/bayangan. Kanvas kertas (`#F5F4F0`), tinta (`#141414`), satu aksen **biru dongker BEM** (`#1B365D`), dan merah (`#C62828`) hanya untuk hal fungsional (H-0/terlambat, error, tombol hapus).
 - **Tipografi:** *Inter* untuk judul & isi, *IBM Plex Mono* untuk tanggal, angka, kode status, dan label metadata (dimuat via Google Fonts di `index.html`). Token warna/font/komponen ada di `src/style.css` (`@theme` + kelas `.input`, `.btn*`, `.data-table`, `.ledger`, `.eyebrow`, `.mark`, `.link`).
 - **Logo:** `public/logo-bem.png` — hasil crop 1:1 (760×760) dari `logo-bem-ori.png` (emblem saja, tanpa teks), dipakai di masthead rail, header mobile, halaman login, dan favicon; latar putihnya menyatu dengan kertas lewat `mix-blend-multiply`.
 - **Navigasi:** rail kiri tetap di desktop (masthead `MEDINFO` + menu berindeks, aktif ditandai garis & warna dongker, profil + tombol Keluar di kaki rail); di mobile menjadi header dengan nav horizontal yang bisa digeser. Tombol Keluar meminta konfirmasi lewat pop-up tengah.
-- **Komponen khas:** halaman login split editorial; Dashboard dengan strip metrik angka besar + grid 7/5 + lonceng notifikasi bersudut tajam; halaman Ulang Tahun berupa daftar indeks `ke-N` dengan numeral besar; semua tabel memakai `.data-table` (garis atas tinta, baris hairline); status memakai kotak penanda kecil (`.mark`), bukan pill warna-warni.
+- **Komponen khas:** halaman login split editorial; Dashboard dengan strip metrik angka besar + grid 7/5 + lonceng notifikasi bersudut tajam; halaman Ulang Tahun berupa daftar indeks `ke-N` dengan numeral besar; semua tabel memakai `.data-table` (garis atas tinta, baris hairline); status memakai kotak penanda kecil (`.mark`), bukan pill warna-warni; formulir tambah/edit berada di pop-up tengah (`AppDialog`) sehingga halaman tidak ramai.
+- **Gerak:** animasi & interaksi GSAP dijelaskan di bagian **Gerak & Interaksi (GSAP)** di atas.
 - **Referensi:** Josef Müller-Brockmann (*Grid Systems in Graphic Design*), Emil Ruder (*Typography*), Armin Hofmann; eksplorasi web di swissted.com, swissdesignawards.com, swisstypefaces.com.
 
 ## Struktur Direktori
@@ -135,7 +145,12 @@ npm run build
 - Halaman **Ulang Tahun** menampilkan seluruh anggota BEM berurutan (ke-1, ke-2, …), tanggal + bulan, hitung hari ("Hari ini!", "Besok", "N hari lagi"), dan tombol **Tandai desain selesai** / **Batalkan tanda** untuk tahun berjalan (disimpan di `design_done_year`, otomatis berlaku lagi tahun depan).
 
 ### Hari Besar
-- Halaman **Hari Besar** berisi daftar hari besar terurut tanggal + form tambah + tombol hapus (khusus admin). Tabel & service `medinfo_content_assignments` tetap disimpan untuk pengembangan berikutnya (tidak memicu notifikasi).
+- Halaman **Hari Besar** berisi daftar hari besar terurut tanggal, tombol tambah yang membuka **pop-up formulir**, dan tombol hapus (khusus admin). Tabel & service `medinfo_content_assignments` tetap disimpan untuk pengembangan berikutnya (tidak memicu notifikasi).
+
+### Formulir Pop-up (tambah data tanpa memenuhi halaman)
+- Penambahan **proker**, **hari besar**, **anggota BEM** (data ulang tahun), dan **tautan dokumentasi** dilakukan lewat pop-up di tengah layar (`src/components/AppDialog.vue`) dengan latar gelap, gaya sama seperti konfirmasi toast: kertas, garis tinta, aksen atas biru dongker, tombol Batal/Simpan. Halaman jadi bersih dan informasi utama tetap terlihat.
+- Edit **anggota BEM** dan **tautan dokumentasi** juga memakai pop-up yang sama; setelah simpan berhasil pop-up tertutup dan respon sukses muncul sebagai toast di pojok kanan bawah. Batal, klik latar, atau tombol `Esc` menutup pop-up tanpa menyimpan.
+- Formulir tugas dan update progres tetap inline di halaman detail proker karena sifatnya berulang saat mengerjakan proker.
 
 ### Notifikasi Dashboard
 - Tanpa WhatsApp/cron/log: notifikasi dihitung langsung dari data setiap halaman Dashboard dibuka.

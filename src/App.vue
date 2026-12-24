@@ -3,13 +3,17 @@ import { onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { toastConfirm } from '@/lib/toast'
+import { installGlobalMotion, routeEnter, routeLeave } from '@/lib/motion'
 import ToastHost from '@/components/ToastHost.vue'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
+let disposeMotion: (() => void) | null = null
+
 onMounted(async () => {
+  disposeMotion = installGlobalMotion()
   auth.startAuthListener()
   try {
     await auth.loadSession()
@@ -18,7 +22,11 @@ onMounted(async () => {
   }
 })
 
-onUnmounted(() => auth.stopAuthListener())
+onUnmounted(() => {
+  auth.stopAuthListener()
+  disposeMotion?.()
+  disposeMotion = null
+})
 
 // Bila sesi berakhir (mis. logout di tab lain), arahkan ke halaman login.
 watch(
@@ -79,6 +87,7 @@ function logout() {
             alt="Logo BEM"
             width="44"
             height="44"
+            data-logo
             class="h-11 w-11 shrink-0 object-cover mix-blend-multiply"
           />
           <span class="text-[1.5rem] font-bold leading-none tracking-[-0.045em]">MEDINFO</span>
@@ -92,7 +101,8 @@ function logout() {
           v-for="(item, idx) in nav"
           :key="item.to"
           :to="item.to"
-          class="-ml-7 flex items-baseline gap-3 border-l-2 py-1.5 pl-7 pr-2 text-sm transition-colors"
+          data-nav-link
+          class="group -ml-7 flex items-baseline gap-3 border-l-2 py-1.5 pl-7 pr-2 text-sm transition-colors"
           :class="
             isNavActive(item.to)
               ? 'border-navy font-medium text-navy'
@@ -100,7 +110,8 @@ function logout() {
           "
         >
           <span
-            class="num text-[10px] tabular-nums"
+            data-nav-index
+            class="num text-[10px] tabular-nums transition-colors group-hover:text-navy"
             :class="isNavActive(item.to) ? 'text-navy' : 'text-muted'"
           >
             {{ String(idx + 1).padStart(2, '0') }}
@@ -131,6 +142,7 @@ function logout() {
               alt="Logo BEM"
               width="32"
               height="32"
+              data-logo
               class="h-8 w-8 shrink-0 object-cover mix-blend-multiply"
             />
             <span class="text-lg font-bold leading-none tracking-[-0.04em]">MEDINFO</span>
@@ -171,7 +183,17 @@ function logout() {
 
       <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
         <p v-if="auth.loading" class="eyebrow">Memuat...</p>
-        <RouterView v-else />
+        <RouterView v-else v-slot="{ Component, route: current }">
+          <Transition
+            appear
+            :css="false"
+            mode="out-in"
+            @enter="routeEnter"
+            @leave="routeLeave"
+          >
+            <component :is="Component" :key="current.fullPath" />
+          </Transition>
+        </RouterView>
       </main>
     </div>
   </div>

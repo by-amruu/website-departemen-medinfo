@@ -7,6 +7,7 @@ import { rankBemBirthdays, type RankedBirthday } from '@/lib/domain/bemBirthdays
 import { BEM_POSITION_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastError, toastSuccess } from '@/lib/toast'
+import { useRowReveal } from '@/lib/motion'
 import type { BemMember } from '@/lib/types'
 
 const auth = useAuthStore()
@@ -17,6 +18,7 @@ const loading = ref(true)
 const loadError = ref('')
 const busyId = ref<string | null>(null)
 const members = ref<BemMember[]>([])
+const listRef = ref<HTMLElement | null>(null)
 
 const ranked = computed(() => rankBemBirthdays(members.value, today))
 
@@ -57,12 +59,14 @@ async function toggleDesignDone(item: RankedBirthday) {
   }
 }
 
+useRowReveal(listRef, () => ranked.value.map((item) => item.member.id).join('|'))
+
 onMounted(load)
 </script>
 
 <template>
   <div class="space-y-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">BEM · {{ currentYear }}</p>
         <h1 class="page-title mt-2">Ulang Tahun Anggota BEM</h1>
@@ -77,7 +81,7 @@ onMounted(load)
 
     <p v-if="loadError" class="notice-error">{{ loadError }}</p>
 
-    <section class="ledger pt-4">
+    <section data-reveal class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="section-title">Daftar ulang tahun</h2>
         <span class="num text-[11px] text-muted">{{ ranked.length }} anggota</span>
@@ -88,10 +92,11 @@ onMounted(load)
         Belum ada data anggota BEM. Tambahkan lewat halaman
         <RouterLink v-if="auth.admin" to="/anggota" class="link">Anggota BEM</RouterLink>.
       </p>
-      <ol v-else class="mt-4">
+      <ol v-else ref="listRef" class="mt-4">
         <li
           v-for="item in ranked"
           :key="item.member.id"
+          data-row
           class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-rule py-4 last:border-b-0"
         >
           <div class="flex min-w-0 flex-1 items-baseline gap-4">

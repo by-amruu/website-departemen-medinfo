@@ -7,12 +7,12 @@ const auth = useAuthStore()
 
 <template>
   <div class="max-w-2xl space-y-8">
-    <div>
+    <div data-reveal>
       <p class="eyebrow">Akun</p>
       <h1 class="page-title mt-2">Profil Saya</h1>
     </div>
 
-    <section v-if="auth.profile" class="ledger pt-4">
+    <section v-if="auth.profile" data-reveal class="ledger pt-4">
       <dl class="text-sm">
         <div class="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-rule py-3">
           <dt class="eyebrow pt-0.5">Nama</dt>

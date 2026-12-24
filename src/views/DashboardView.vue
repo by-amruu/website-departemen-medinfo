@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import gsap from 'gsap'
 import { useAuthStore } from '@/stores/auth'
 import { listProjects, listTasks } from '@/lib/services/projects'
 import { listBemMembers } from '@/lib/services/bemMembers'
@@ -8,6 +9,7 @@ import { upcomingBemBirthdays } from '@/lib/domain/bemBirthdays'
 import { buildDashboardNotifications } from '@/lib/domain/dashboardNotifications'
 import { PROJECT_TYPE_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
+import { prefersReducedMotion, useAppearOnReady } from '@/lib/motion'
 import type { Project, ProjectTask, BemMember } from '@/lib/types'
 
 const auth = useAuthStore()
@@ -15,6 +17,10 @@ const today = wibToday()
 const loading = ref(true)
 const loadError = ref('')
 const showNotif = ref(false)
+
+const rootRef = ref<HTMLElement | null>(null)
+const bellRef = ref<HTMLButtonElement | null>(null)
+const badgeRef = ref<HTMLElement | null>(null)
 
 const projects = ref<Project[]>([])
 const tasks = ref<ProjectTask[]>([])
@@ -39,6 +45,107 @@ const notifications = computed(() =>
   }),
 )
 
+// Angka metrik dihitung naik dengan GSAP saat data siap / berubah.
+type MetricKey = 'projects' | 'birthdays' | 'notifs'
+const display = reactive<Record<MetricKey, number>>({ projects: 0, birthdays: 0, notifs: 0 })
+const activeTweens: Partial<Record<MetricKey, gsap.core.Tween>> = {}
+
+function animateValue(key: MetricKey, target: number) {
+  activeTweens[key]?.kill()
+  if (prefersReducedMotion()) {
+    display[key] = target
+    return
+  }
+  const state = { value: display[key] }
+  activeTweens[key] = gsap.to(state, {
+    value: target,
+    duration: 0.85,
+    ease: 'power2.out',
+    onUpdate: () => {
+      display[key] = Math.round(state.value)
+    },
+    onComplete: () => {
+      display[key] = target
+    },
+  })
+}
+
+function wiggleBell() {
+  if (!bellRef.value || prefersReducedMotion()) return
+  gsap.fromTo(
+    bellRef.value,
+    { rotation: 0 },
+    {
+      keyframes: [
+        { rotation: -10, duration: 0.09 },
+        { rotation: 9, duration: 0.12 },
+        { rotation: -6, duration: 0.1 },
+        { rotation: 4, duration: 0.1 },
+        { rotation: 0, duration: 0.16 },
+      ],
+      ease: 'power1.inOut',
+      clearProps: 'transform',
+    },
+  )
+  if (badgeRef.value) {
+    gsap.fromTo(
+      badgeRef.value,
+      { scale: 0.4 },
+      { scale: 1, duration: 0.4, ease: 'back.out(2.5)', delay: 0.08, clearProps: 'transform' },
+    )
+  }
+}
+
+watch(
+  () => activeProjects.value.length,
+  (value) => animateValue('projects', value),
+  { flush: 'post' },
+)
+watch(
+  () => upcomingBirthdays.value.length,
+  (value) => animateValue('birthdays', value),
+  { flush: 'post' },
+)
+watch(
+  () => notifications.value.length,
+  (value) => {
+    animateValue('notifs', value)
+    if (value > 0) wiggleBell()
+  },
+  { flush: 'post' },
+)
+
+function onPopoverEnter(el: Element, done: () => void) {
+  const panel = el as HTMLElement
+  if (prefersReducedMotion()) {
+    done()
+    return
+  }
+  const items = panel.querySelectorAll<HTMLElement>('[data-popover-item]')
+  const tl = gsap.timeline({ onComplete: done })
+  tl.fromTo(
+    panel,
+    { opacity: 0, y: -8, scale: 0.97, transformOrigin: 'top right' },
+    { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform' },
+  )
+  if (items.length > 0) {
+    tl.fromTo(
+      items,
+      { opacity: 0, x: 8 },
+      { opacity: 1, x: 0, duration: 0.24, stagger: 0.035, ease: 'power2.out', clearProps: 'transform,opacity' },
+      '-=0.12',
+    )
+  }
+}
+
+function onPopoverLeave(el: Element, done: () => void) {
+  if (prefersReducedMotion()) {
+    done()
+    return
+  }
+  gsap.to(el, { opacity: 0, y: -6, scale: 0.98, duration: 0.15, ease: 'power1.in', onComplete: done })
+}
+
 async function load() {
   loading.value = true
   loadError.value = ''
@@ -54,13 +161,19 @@ async function load() {
   }
 }
 
+useAppearOnReady(rootRef, () => !loading.value)
+
 onMounted(load)
+
+onBeforeUnmount(() => {
+  for (const tween of Object.values(activeTweens)) tween?.kill()
+})
 </script>
 
 <template>
-  <div class="space-y-8">
+  <div ref="rootRef" class="space-y-8">
     <!-- Kepala halaman -->
-    <div class="flex items-start justify-between gap-6">
+    <div data-reveal class="flex items-start justify-between gap-6">
       <div>
         <p class="eyebrow">Dasbor · {{ formatDateId(today) }} WIB</p>
         <h1 class="page-title mt-2">Dashboard</h1>
@@ -70,6 +183,7 @@ onMounted(load)
       <!-- Lonceng notifikasi -->
       <div class="relative flex shrink-0 flex-col items-center">
         <button
+          ref="bellRef"
           type="button"
           class="relative flex h-11 w-11 items-center justify-center border border-ink bg-paper text-ink transition-colors hover:bg-navy hover:text-white"
           :aria-expanded="showNotif"
@@ -85,6 +199,7 @@ onMounted(load)
           </svg>
           <span
             v-if="notifications.length > 0"
+            ref="badgeRef"
             class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center bg-navy px-1 font-mono text-[10px] font-semibold leading-none text-white"
           >
             {{ notifications.length }}
@@ -95,48 +210,50 @@ onMounted(load)
         </span>
 
         <div v-if="showNotif" class="fixed inset-0 z-20" aria-hidden="true" @click="showNotif = false" />
-        <div
-          v-if="showNotif"
-          class="absolute right-0 top-full z-30 mt-3 w-80 max-w-[calc(100vw-2.5rem)] border border-ink bg-paper text-left"
-          role="dialog"
-          aria-label="Notifikasi hari ini"
-        >
-          <div class="flex items-center justify-between border-b border-rule px-4 py-3">
-            <h2 class="eyebrow">Notifikasi hari ini</h2>
-            <button type="button" class="eyebrow hover:text-ink" @click="showNotif = false">Tutup</button>
+        <Transition :css="false" @enter="onPopoverEnter" @leave="onPopoverLeave">
+          <div
+            v-if="showNotif"
+            class="absolute right-0 top-full z-30 mt-3 w-80 max-w-[calc(100vw-2.5rem)] border border-ink bg-paper text-left"
+            role="dialog"
+            aria-label="Notifikasi hari ini"
+          >
+            <div class="flex items-center justify-between border-b border-rule px-4 py-3">
+              <h2 class="eyebrow">Notifikasi hari ini</h2>
+              <button type="button" class="eyebrow hover:text-ink" @click="showNotif = false">Tutup</button>
+            </div>
+            <p v-if="notifications.length === 0" data-popover-item class="px-4 py-4 text-sm text-muted">
+              Tidak ada notifikasi untuk hari ini.
+            </p>
+            <ul v-else class="max-h-96 divide-y divide-rule overflow-y-auto">
+              <li v-for="n in notifications" :key="n.key" data-popover-item>
+                <RouterLink :to="n.href" class="block px-4 py-3 transition-colors hover:bg-white" @click="showNotif = false">
+                  <span class="num text-[11px] font-medium" :class="n.days_before === 0 ? 'text-alert' : 'text-navy'">
+                    {{ n.days_before === 0 ? 'Hari ini' : `H-${n.days_before}` }}
+                  </span>
+                  <span class="mt-0.5 block text-sm leading-snug text-ink">{{ n.title }}</span>
+                  <span class="num mt-1 block text-[11px] text-muted">{{ formatDateId(n.due_date) }}</span>
+                </RouterLink>
+              </li>
+            </ul>
           </div>
-          <p v-if="notifications.length === 0" class="px-4 py-4 text-sm text-muted">
-            Tidak ada notifikasi untuk hari ini.
-          </p>
-          <ul v-else class="max-h-96 divide-y divide-rule overflow-y-auto">
-            <li v-for="n in notifications" :key="n.key">
-              <RouterLink :to="n.href" class="block px-4 py-3 transition-colors hover:bg-white" @click="showNotif = false">
-                <span class="num text-[11px] font-medium" :class="n.days_before === 0 ? 'text-alert' : 'text-navy'">
-                  {{ n.days_before === 0 ? 'Hari ini' : `H-${n.days_before}` }}
-                </span>
-                <span class="mt-0.5 block text-sm leading-snug text-ink">{{ n.title }}</span>
-                <span class="num mt-1 block text-[11px] text-muted">{{ formatDateId(n.due_date) }}</span>
-              </RouterLink>
-            </li>
-          </ul>
-        </div>
+        </Transition>
       </div>
     </div>
 
     <p v-if="loadError" class="notice-error">{{ loadError }}</p>
 
     <!-- Strip metrik -->
-    <div class="grid border-y border-ink sm:grid-cols-3">
+    <div data-reveal class="grid border-y border-ink sm:grid-cols-3">
       <div class="flex items-baseline gap-4 border-b border-rule py-4 sm:block sm:border-b-0 sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
-        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ activeProjects.length }}</span>
+        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.projects }}</span>
         <span class="eyebrow sm:mt-2 sm:block">Proker aktif</span>
       </div>
       <div class="flex items-baseline gap-4 border-b border-rule py-4 sm:block sm:border-b-0 sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
-        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ upcomingBirthdays.length }}</span>
+        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.birthdays }}</span>
         <span class="eyebrow sm:mt-2 sm:block">Ulang tahun 30 hari</span>
       </div>
       <div class="flex items-baseline gap-4 py-4 sm:block sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
-        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ notifications.length }}</span>
+        <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.notifs }}</span>
         <span class="eyebrow sm:mt-2 sm:block">Notifikasi hari ini</span>
       </div>
     </div>
@@ -145,7 +262,7 @@ onMounted(load)
 
     <div v-else class="grid gap-x-10 gap-y-10 lg:grid-cols-12">
       <!-- Deadline proker -->
-      <section class="ledger pt-4 lg:col-span-7">
+      <section data-appear class="ledger pt-4 lg:col-span-7">
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">Tenggat</p>
@@ -158,6 +275,7 @@ onMounted(load)
           <li
             v-for="p in upcomingDeadlines"
             :key="p.id"
+            data-row
             class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-rule py-3"
           >
             <RouterLink :to="`/proker/${p.id}`" class="link link-strong min-w-0">{{ p.title }}</RouterLink>
@@ -169,7 +287,7 @@ onMounted(load)
       </section>
 
       <!-- Ulang tahun -->
-      <section class="ledger pt-4 lg:col-span-5">
+      <section data-appear class="ledger pt-4 lg:col-span-5">
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">30 hari ke depan</p>
@@ -184,6 +302,7 @@ onMounted(load)
           <li
             v-for="b in upcomingBirthdays"
             :key="b.member.id"
+            data-row
             class="flex items-baseline gap-3 border-b border-rule py-3"
           >
             <span class="num w-11 shrink-0 text-[11px] text-navy">ke-{{ b.order }}</span>
@@ -202,7 +321,7 @@ onMounted(load)
       </section>
 
       <!-- Notifikasi hari ini -->
-      <section class="ledger pt-4 lg:col-span-12">
+      <section data-appear class="ledger pt-4 lg:col-span-12">
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">H-3 · H-1 · H-0</p>

@@ -10,26 +10,35 @@ import {
 } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { toastError, toastSuccess } from '@/lib/toast'
+import { useRowReveal } from '@/lib/motion'
+import AppDialog from '@/components/AppDialog.vue'
 import type { Priority, Project, ProjectStatus, ProjectType } from '@/lib/types'
 
 const auth = useAuthStore()
 const projects = ref<Project[]>([])
 const loading = ref(true)
 const error = ref('')
+const tbodyRef = ref<HTMLElement | null>(null)
 
 const filterType = ref<'' | ProjectType>('')
 const filterStatus = ref<'' | ProjectStatus>('')
 
-const showForm = ref(false)
-const form = ref({
-  title: '',
-  description: '',
-  type: 'MEDINFO' as ProjectType,
-  priority: 'SEDANG' as Priority,
-  owner_name: '',
-  start_date: '',
-  end_date: '',
-})
+const dialogOpen = ref(false)
+const saving = ref(false)
+
+function emptyForm() {
+  return {
+    title: '',
+    description: '',
+    type: 'MEDINFO' as ProjectType,
+    priority: 'SEDANG' as Priority,
+    owner_name: '',
+    start_date: '',
+    end_date: '',
+  }
+}
+
+const form = ref(emptyForm())
 
 const filtered = computed(() =>
   projects.value.filter(
@@ -56,7 +65,14 @@ async function load() {
   }
 }
 
+function openCreate() {
+  form.value = emptyForm()
+  dialogOpen.value = true
+}
+
 async function submit() {
+  if (saving.value) return
+  saving.value = true
   try {
     const created = await createProject({
       title: form.value.title,
@@ -68,82 +84,37 @@ async function submit() {
       end_date: form.value.end_date || null,
     })
     toastSuccess(`Proker "${created.title}" dibuat.`)
-    form.value = { title: '', description: '', type: 'MEDINFO', priority: 'SEDANG', owner_name: '', start_date: '', end_date: '' }
-    showForm.value = false
+    dialogOpen.value = false
+    form.value = emptyForm()
     await load()
   } catch (e) {
     toastError(errorMessage(e))
+  } finally {
+    saving.value = false
   }
 }
+
+useRowReveal(tbodyRef, () => filtered.value.map((p) => p.id).join('|'))
 
 onMounted(load)
 </script>
 
 <template>
   <div class="space-y-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">Program kerja</p>
         <h1 class="page-title mt-2">Program Kerja</h1>
         <p class="lede mt-2">{{ projects.length }} proker tercatat, dari perencanaan sampai selesai.</p>
       </div>
-      <button
-        v-if="auth.admin"
-        type="button"
-        class="btn"
-        :class="showForm ? 'btn-quiet' : 'btn-primary'"
-        @click="showForm = !showForm"
-      >
-        {{ showForm ? 'Tutup form' : '+ Proker baru' }}
+      <button v-if="auth.admin" type="button" class="btn btn-primary" @click="openCreate">
+        + Proker baru
       </button>
     </div>
 
     <p v-if="error" class="notice-error">{{ error }}</p>
 
-    <form v-if="showForm" class="ledger space-y-5 pt-4" @submit.prevent="submit">
-      <h2 class="section-title">Buat proker</h2>
-      <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-12">
-        <label class="lg:col-span-6">
-          <span class="field-label">Judul proker</span>
-          <input v-model="form.title" required placeholder="mis. Publikasi Musyawarah Besar" class="input" />
-        </label>
-        <label class="lg:col-span-3">
-          <span class="field-label">Tipe</span>
-          <select v-model="form.type" class="input">
-            <option value="MEDINFO">Medinfo</option>
-            <option value="BEM">BEM</option>
-          </select>
-        </label>
-        <label class="lg:col-span-3">
-          <span class="field-label">Prioritas</span>
-          <select v-model="form.priority" class="input">
-            <option v-for="(label, key) in PRIORITY_LABEL" :key="key" :value="key">{{ label }}</option>
-          </select>
-        </label>
-        <label class="sm:col-span-2 lg:col-span-4">
-          <span class="field-label">Penanggung jawab</span>
-          <input v-model="form.owner_name" placeholder="Ketik nama orang" class="input" />
-        </label>
-        <label class="lg:col-span-4">
-          <span class="field-label">Mulai</span>
-          <input v-model="form.start_date" type="date" class="input" />
-        </label>
-        <label class="lg:col-span-4">
-          <span class="field-label">Selesai</span>
-          <input v-model="form.end_date" type="date" class="input" />
-        </label>
-        <label class="sm:col-span-2 lg:col-span-12">
-          <span class="field-label">Deskripsi (opsional)</span>
-          <textarea v-model="form.description" rows="2" placeholder="Tujuan dan catatan singkat proker" class="input"></textarea>
-        </label>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-primary">Simpan proker</button>
-        <button type="button" class="btn btn-quiet" @click="showForm = false">Batal</button>
-      </div>
-    </form>
-
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
+    <div data-reveal class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
       <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
         <label class="w-40">
           <span class="field-label">Filter tipe</span>
@@ -164,40 +135,98 @@ onMounted(load)
       <span class="num text-[11px] text-muted">{{ filtered.length }} dari {{ projects.length }} proker</span>
     </div>
 
-    <p v-if="loading" class="eyebrow">Memuat...</p>
-    <p v-else-if="filtered.length === 0" class="text-sm text-muted">Belum ada proker.</p>
-    <div v-else class="overflow-x-auto">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Judul</th>
-            <th>Tipe</th>
-            <th>Status</th>
-            <th>Prioritas</th>
-            <th>PIC</th>
-            <th>Tenggat</th>
-            <th>Progres</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="p in filtered" :key="p.id">
-            <td>
-              <RouterLink :to="`/proker/${p.id}`" class="link link-strong">{{ p.title }}</RouterLink>
-            </td>
-            <td class="whitespace-nowrap">{{ PROJECT_TYPE_LABEL[p.type] }}</td>
-            <td class="whitespace-nowrap">
-              <span class="inline-flex items-center gap-2">
-                <span class="mark" :class="statusTone(p.status)" aria-hidden="true"></span>
-                {{ PROJECT_STATUS_LABEL[p.status] }}
-              </span>
-            </td>
-            <td class="whitespace-nowrap text-ink-soft">{{ PRIORITY_LABEL[p.priority] }}</td>
-            <td>{{ p.owner_name || '—' }}</td>
-            <td class="num whitespace-nowrap text-xs">{{ p.end_date ? formatDateId(p.end_date) : '—' }}</td>
-            <td class="num whitespace-nowrap text-xs">{{ p.progress }}%</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <section data-reveal>
+      <p v-if="loading" class="eyebrow">Memuat...</p>
+      <p v-else-if="filtered.length === 0" class="text-sm text-muted">Belum ada proker.</p>
+      <div v-else class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Judul</th>
+              <th>Tipe</th>
+              <th>Status</th>
+              <th>Prioritas</th>
+              <th>PIC</th>
+              <th>Tenggat</th>
+              <th>Progres</th>
+            </tr>
+          </thead>
+          <tbody ref="tbodyRef">
+            <tr v-for="p in filtered" :key="p.id" data-row>
+              <td>
+                <RouterLink :to="`/proker/${p.id}`" class="link link-strong">{{ p.title }}</RouterLink>
+              </td>
+              <td class="whitespace-nowrap">{{ PROJECT_TYPE_LABEL[p.type] }}</td>
+              <td class="whitespace-nowrap">
+                <span class="inline-flex items-center gap-2">
+                  <span class="mark" :class="statusTone(p.status)" aria-hidden="true"></span>
+                  {{ PROJECT_STATUS_LABEL[p.status] }}
+                </span>
+              </td>
+              <td class="whitespace-nowrap text-ink-soft">{{ PRIORITY_LABEL[p.priority] }}</td>
+              <td>{{ p.owner_name || '—' }}</td>
+              <td class="num whitespace-nowrap text-xs">{{ p.end_date ? formatDateId(p.end_date) : '—' }}</td>
+              <td class="num whitespace-nowrap text-xs">{{ p.progress }}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <AppDialog
+      v-model:open="dialogOpen"
+      eyebrow="Proker baru"
+      title="Buat proker"
+      description="Isi detail dasar program kerja. Tugas dan update progres dikelola di halaman detail proker."
+    >
+      <form class="space-y-5" @submit.prevent="submit">
+        <div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+          <label class="sm:col-span-2">
+            <span class="field-label">Judul proker</span>
+            <input v-model="form.title" required placeholder="mis. Publikasi Musyawarah Besar" class="input" />
+          </label>
+          <label>
+            <span class="field-label">Tipe</span>
+            <select v-model="form.type" class="input">
+              <option value="MEDINFO">Medinfo</option>
+              <option value="BEM">BEM</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">Prioritas</span>
+            <select v-model="form.priority" class="input">
+              <option v-for="(label, key) in PRIORITY_LABEL" :key="key" :value="key">{{ label }}</option>
+            </select>
+          </label>
+          <label class="sm:col-span-2">
+            <span class="field-label">Penanggung jawab</span>
+            <input v-model="form.owner_name" placeholder="Ketik nama orang" class="input" />
+          </label>
+          <label>
+            <span class="field-label">Mulai</span>
+            <input v-model="form.start_date" type="date" class="input" />
+          </label>
+          <label>
+            <span class="field-label">Selesai</span>
+            <input v-model="form.end_date" type="date" class="input" />
+          </label>
+          <label class="sm:col-span-2">
+            <span class="field-label">Deskripsi (opsional)</span>
+            <textarea
+              v-model="form.description"
+              rows="2"
+              placeholder="Tujuan dan catatan singkat proker"
+              class="input"
+            ></textarea>
+          </label>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" class="btn btn-quiet flex-1" @click="dialogOpen = false">Batal</button>
+          <button type="submit" class="btn btn-primary flex-1" :disabled="saving">
+            {{ saving ? 'Menyimpan...' : 'Simpan proker' }}
+          </button>
+        </div>
+      </form>
+    </AppDialog>
   </div>
 </template>

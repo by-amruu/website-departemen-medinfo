@@ -87,7 +87,7 @@ function responseTone(type: string) {
   <!-- Pop-up tengah layar: konfirmasi aksi & respon terpusat (mis. berhasil masuk) -->
   <div
     v-if="centerToasts.length > 0"
-    class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-4"
+    class="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-ink/50 p-4"
     @click.self="dismissTransientCenter"
   >
     <div class="w-full max-w-md space-y-3">
@@ -162,7 +162,7 @@ function responseTone(type: string) {
 
   <!-- Respon aksi (sukses/gagal/info) di kanan bawah -->
   <div
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-end gap-2 p-4 sm:left-auto sm:w-96"
+    class="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-end gap-2 p-4 sm:left-auto sm:w-96"
     aria-live="polite"
   >
     <div

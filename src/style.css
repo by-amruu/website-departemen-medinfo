@@ -293,6 +293,16 @@
     border-top: 1px solid var(--color-ink);
   }
 
+  /* Baris yang bisa disorot: latar biru dongker sangat tipis + geser halus via GSAP. */
+  @media (hover: hover) {
+    [data-row] {
+      transition: background-color 180ms ease;
+    }
+    [data-row]:hover {
+      background-color: color-mix(in srgb, var(--color-navy) 5%, transparent);
+    }
+  }
+
   .notice-error {
     border-left: 3px solid var(--color-alert);
     background: var(--color-alert-wash);
