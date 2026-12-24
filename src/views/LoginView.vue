@@ -102,11 +102,6 @@ async function submit() {
             {{ auth.loading ? 'Memproses...' : 'Masuk' }}
           </button>
         </form>
-
-        <p class="mt-8 text-xs leading-relaxed text-muted">
-          Akun login dikelola admin lewat script
-          <code class="num text-ink">npm run admin:create</code>.
-        </p>
       </div>
     </section>
   </main>
