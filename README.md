@@ -20,7 +20,7 @@ Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
 | 3 | Layanan hari besar & katalog Anggota BEM (urutan otomatis dari ulang tahun terdekat) | ✅ |
 | 4 | Layanan tautan dokumentasi Google Drive (validasi URL Drive) | ✅ |
 | 5 | Notifikasi Dashboard (ikon bulat + jumlah notif) + toast global untuk semua feedback aksi | ✅ |
-| 6 | UI fungsional semua modul (login, dashboard, proker, hari besar, ulang tahun, dokumentasi, anggota BEM, profil) | ✅ (fungsional, belum dipoles) |
+| 6 | UI semua modul (login, dashboard, proker, hari besar, ulang tahun, dokumentasi, anggota BEM, profil) dengan gaya **Swiss editorial — BEM Navy** | ✅ |
 | 7 | Uji end-to-end dengan Supabase nyata + deploy Vercel (+ custom domain) | ⏳ |
 
 Tidak ada integrasi WhatsApp (Fonnte), cron, impor CSV, atau kelola akun lewat UI. Semua objek di atas tersedia sebagai service di `src/lib/services/`, domain logic murni di `src/lib/domain/`, dan halaman Vue di `src/views/`. Skill desain UI tersimpan di `.opencode/skills/`.
@@ -30,6 +30,14 @@ Tidak ada integrasi WhatsApp (Fonnte), cron, impor CSV, atau kelola akun lewat U
 - **Frontend:** Vue 3, Vite, TypeScript, Tailwind CSS v4, Pinia, Vue Router
 - **Database & Auth:** Supabase (Postgres + Supabase Auth + RLS)
 - **Hosting:** Vercel (free tier) dengan repo di GitHub — hanya frontend statis, tanpa Vercel Functions
+
+## Arah Visual — Swiss Editorial (BEM Navy)
+
+- **Prinsip:** grid asimetris, tipografi sebagai hierarki, hairline sebagai pemisah, tanpa kartu membulat/bayangan. Kanvas kertas (`#F5F4F0`), tinta (`#141414`), satu aksen **biru dongker BEM** (`#1B365D`), dan merah (`#C62828`) hanya untuk hal fungsional (H-0/terlambat, error, tombol hapus).
+- **Tipografi:** *Inter* untuk judul & isi, *IBM Plex Mono* untuk tanggal, angka, kode status, dan label metadata (dimuat via Google Fonts di `index.html`). Token warna/font/komponen ada di `src/style.css` (`@theme` + kelas `.input`, `.btn*`, `.data-table`, `.ledger`, `.eyebrow`, `.mark`, `.link`).
+- **Navigasi:** rail kiri tetap di desktop (masthead `MEDINFO` + menu berindeks, aktif ditandai garis & warna dongker, profil + tombol Keluar di kaki rail); di mobile menjadi header dengan nav horizontal yang bisa digeser.
+- **Komponen khas:** halaman login split editorial; Dashboard dengan strip metrik angka besar + grid 7/5 + lonceng notifikasi bersudut tajam; halaman Ulang Tahun berupa daftar indeks `ke-N` dengan numeral besar; semua tabel memakai `.data-table` (garis atas tinta, baris hairline); status memakai kotak penanda kecil (`.mark`), bukan pill warna-warni.
+- **Referensi:** Josef Müller-Brockmann (*Grid Systems in Graphic Design*), Emil Ruder (*Typography*), Armin Hofmann; eksplorasi web di swissted.com, swissdesignawards.com, swisstypefaces.com.
 
 ## Struktur Direktori
 
@@ -135,11 +143,11 @@ npm run build
   - Deadline tugas: **H-3, H-1, H-0** (status bukan Selesai).
   - Ulang tahun anggota BEM: **H-1, H-0** (khusus admin, dilewati bila desain tahun ini sudah ditandai selesai).
 - Semua pengguna aktif melihat notifikasi deadline proker/tugas; notifikasi ulang tahun anggota BEM khusus admin.
-- Tampilan: tombol **ikon bulat** di kanan judul Dashboard dengan badge angka + keterangan `N notifikasi`; klik membuka daftar notifikasi dengan tautan ke modul terkait.
+- Tampilan: tombol **ikon lonceng bersudut tegas** di kanan judul Dashboard dengan badge angka dongker + keterangan `N notifikasi`; klik membuka panel notifikasi bersudut tajam dengan tautan ke modul terkait.
 
 ### Toast (semua feedback aksi)
 - Semua aksi tambah/simpan/hapus/selesai/login memberi feedback lewat toast (`src/components/ToastHost.vue`), bukan `alert`/`confirm` browser.
-- Aksi hapus memunculkan **pop-up konfirmasi di tengah layar** dengan tombol "Ya, hapus" dan "Batal"; respon sukses/gagal/info muncul di **pojok kanan bawah** dan hilang otomatis.
+- Aksi hapus memunculkan **pop-up konfirmasi di tengah layar** (kertas, garis tinta, aksen dongker, tombol merah "Ya, hapus" dan tombol "Batal"); respon sukses/gagal/info muncul di **pojok kanan bawah** sebagai toast bergaris kiri dongker/merah dan hilang otomatis.
 
 ## Deploy (GitHub + Vercel)
 

@@ -80,26 +80,43 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="space-y-6">
-    <h1 class="text-xl font-semibold">Hari Besar</h1>
+  <div class="space-y-8">
+    <div>
+      <p class="eyebrow">Kalender</p>
+      <h1 class="page-title mt-2">Hari Besar</h1>
+      <p class="lede mt-2">Peringatan hari besar nasional dan internasional untuk perencanaan konten.</p>
+    </div>
 
-    <p v-if="loadError" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ loadError }}</p>
+    <p v-if="loadError" class="notice-error">{{ loadError }}</p>
 
-    <section class="space-y-3 rounded border bg-white p-4">
-      <h2 class="font-semibold">Daftar hari besar</h2>
-      <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
-      <p v-else-if="sortedDays.length === 0" class="text-sm text-gray-500">Belum ada hari besar.</p>
-      <ul v-else class="divide-y text-sm">
-        <li v-for="d in sortedDays" :key="d.id" class="flex flex-wrap items-center justify-between gap-2 py-2">
-          <span>
-            <span class="font-medium">{{ formatDayMonth(d.month, d.day) }}</span> — {{ d.name }}
-            <span class="ml-1 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ DAY_CATEGORY_LABEL[d.category] }}</span>
-            <span v-if="d.description" class="block text-xs text-gray-500">{{ d.description }}</span>
-          </span>
+    <section class="ledger pt-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="section-title">Daftar hari besar</h2>
+        <span class="num text-[11px] text-muted">{{ sortedDays.length }} hari</span>
+      </div>
+
+      <p v-if="loading" class="eyebrow mt-4">Memuat...</p>
+      <p v-else-if="sortedDays.length === 0" class="mt-4 text-sm text-muted">Belum ada hari besar.</p>
+      <ul v-else class="mt-2">
+        <li
+          v-for="d in sortedDays"
+          :key="d.id"
+          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule py-3 last:border-b-0"
+        >
+          <div class="flex min-w-0 flex-1 items-baseline gap-4">
+            <span class="num w-14 shrink-0 text-sm text-navy">{{ formatDayMonth(d.month, d.day) }}</span>
+            <div class="min-w-0">
+              <div class="font-medium">{{ d.name }}</div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="eyebrow">{{ DAY_CATEGORY_LABEL[d.category] }}</span>
+                <span v-if="d.description" class="text-xs leading-relaxed text-muted">{{ d.description }}</span>
+              </div>
+            </div>
+          </div>
           <button
             v-if="auth.admin"
             type="button"
-            class="rounded border border-red-300 px-2 py-1 text-xs text-red-700"
+            class="btn btn-danger btn-sm"
             @click="removeDay(d)"
           >
             Hapus
@@ -108,26 +125,37 @@ onMounted(load)
       </ul>
     </section>
 
-    <section v-if="auth.admin" class="space-y-3 rounded border bg-white p-4">
-      <h2 class="font-semibold">Tambah hari besar</h2>
-      <form class="flex flex-wrap items-end gap-3 text-sm" @submit.prevent="addDay">
-        <input v-model="dayForm.name" required placeholder="Nama hari besar" class="flex-1 rounded border px-2 py-1" />
-        <label>Tanggal
-          <input v-model.number="dayForm.day" type="number" min="1" max="31" class="ml-1 w-16 rounded border px-2 py-1" />
+    <section v-if="auth.admin" class="ledger pt-4">
+      <h2 class="section-title">Tambah hari besar</h2>
+      <form class="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-12" @submit.prevent="addDay">
+        <label class="sm:col-span-2 lg:col-span-4">
+          <span class="field-label">Nama hari besar</span>
+          <input v-model="dayForm.name" required placeholder="mis. Hari Pers Nasional" class="input" />
         </label>
-        <label>Bulan
-          <select v-model.number="dayForm.month" class="ml-1 rounded border px-2 py-1">
+        <label class="lg:col-span-1">
+          <span class="field-label">Tanggal</span>
+          <input v-model.number="dayForm.day" type="number" min="1" max="31" class="input" />
+        </label>
+        <label class="lg:col-span-2">
+          <span class="field-label">Bulan</span>
+          <select v-model.number="dayForm.month" class="input">
             <option v-for="(label, idx) in MONTHS" :key="label" :value="idx + 1">{{ label }}</option>
           </select>
         </label>
-        <label>Kategori
-          <select v-model="dayForm.category" class="ml-1 rounded border px-2 py-1">
+        <label class="lg:col-span-2">
+          <span class="field-label">Kategori</span>
+          <select v-model="dayForm.category" class="input">
             <option value="NASIONAL">Nasional</option>
             <option value="INTERNASIONAL">Internasional</option>
           </select>
         </label>
-        <input v-model="dayForm.description" placeholder="Deskripsi (opsional)" class="rounded border px-2 py-1" />
-        <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-white">Tambah</button>
+        <label class="sm:col-span-2 lg:col-span-3">
+          <span class="field-label">Deskripsi (opsional)</span>
+          <input v-model="dayForm.description" placeholder="Catatan singkat" class="input" />
+        </label>
+        <div class="sm:col-span-2 lg:col-span-12">
+          <button type="submit" class="btn btn-primary">Tambah hari besar</button>
+        </div>
       </form>
     </section>
   </div>

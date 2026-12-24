@@ -148,126 +148,111 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-8">
     <div>
-      <h1 class="text-xl font-semibold">Anggota BEM</h1>
-      <p class="text-sm text-gray-600">
-        Data untuk pengingat ulang tahun &amp; desain ucapan. Cukup nama lengkap, tanggal dan bulan lahir, serta jabatan —
-        urutan ke-berapa dihitung otomatis dari ulang tahun yang paling dekat.
+      <p class="eyebrow">Katalog BEM</p>
+      <h1 class="page-title mt-2">Anggota BEM</h1>
+      <p class="lede mt-2">
+        Data untuk pengingat ulang tahun &amp; desain ucapan. Cukup nama lengkap, tanggal dan bulan lahir, serta
+        jabatan — urutan ke-berapa dihitung otomatis dari ulang tahun yang paling dekat.
       </p>
     </div>
 
-    <p v-if="loadError" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ loadError }}</p>
+    <p v-if="loadError" class="notice-error">{{ loadError }}</p>
 
-    <section v-if="auth.admin" class="space-y-3 rounded border bg-white p-4 text-sm">
-      <h2 class="font-semibold">Tambah anggota BEM</h2>
-      <form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end" @submit.prevent="submit">
-        <label class="lg:col-span-4">Nama lengkap
-          <input
-            v-model="form.full_name"
-            required
-            placeholder="Nama lengkap"
-            class="mt-1 w-full rounded border px-2 py-1"
-          />
+    <section v-if="auth.admin" class="ledger space-y-4 pt-4">
+      <h2 class="section-title">Tambah anggota BEM</h2>
+      <form class="grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-12" @submit.prevent="submit">
+        <label class="sm:col-span-2 lg:col-span-4">
+          <span class="field-label">Nama lengkap</span>
+          <input v-model="form.full_name" required placeholder="Nama lengkap" class="input" />
         </label>
-        <label class="lg:col-span-3">Jabatan
-          <select v-model="form.position" class="mt-1 w-full rounded border px-2 py-1">
+        <label class="lg:col-span-3">
+          <span class="field-label">Jabatan</span>
+          <select v-model="form.position" class="input">
             <option v-for="(label, key) in BEM_POSITION_LABEL" :key="key" :value="key">{{ label }}</option>
           </select>
         </label>
-        <label class="lg:col-span-1">Tanggal
-          <select v-model.number="form.birth_day" class="mt-1 w-full rounded border px-2 py-1">
+        <label class="lg:col-span-1">
+          <span class="field-label">Tanggal</span>
+          <select v-model.number="form.birth_day" class="input">
             <option v-for="d in dayOptions(form.birth_month)" :key="d" :value="d">{{ d }}</option>
           </select>
         </label>
-        <label class="lg:col-span-2">Bulan
-          <select v-model.number="form.birth_month" class="mt-1 w-full rounded border px-2 py-1">
+        <label class="lg:col-span-2">
+          <span class="field-label">Bulan</span>
+          <select v-model.number="form.birth_month" class="input">
             <option v-for="(label, idx) in MONTHS" :key="label" :value="idx + 1">{{ label }}</option>
           </select>
         </label>
-        <div class="lg:col-span-2">
-          <button
-            type="submit"
-            :disabled="creating"
-            class="w-full rounded bg-gray-900 px-3 py-1.5 text-white disabled:opacity-50"
-          >
+        <div class="flex items-end lg:col-span-2">
+          <button type="submit" :disabled="creating" class="btn btn-primary w-full">
             {{ creating ? 'Menyimpan...' : 'Tambah' }}
           </button>
         </div>
       </form>
-      <p class="text-xs text-gray-500">Tahun lahir tidak diperlukan. Tanggal 29 Februari tetap didukung.</p>
+      <p class="text-xs text-muted">Tahun lahir tidak diperlukan. Tanggal 29 Februari tetap didukung.</p>
     </section>
 
-    <section class="space-y-3 rounded border bg-white p-4">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="font-semibold">Daftar anggota BEM ({{ members.length }})</h2>
-        <span class="text-xs text-gray-500">Urutan dihitung dari ulang tahun terdekat hari ini</span>
+    <section class="ledger pt-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 class="section-title">Daftar anggota BEM</h2>
+        <span class="num text-[11px] text-muted">{{ members.length }} anggota · diurutkan dari ulang tahun terdekat</span>
       </div>
-      <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
-      <p v-else-if="ranked.length === 0" class="text-sm text-gray-500">Belum ada data anggota BEM.</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-left text-sm">
-          <thead class="border-b bg-gray-50 text-xs uppercase text-gray-500">
+
+      <p v-if="loading" class="eyebrow mt-4">Memuat...</p>
+      <p v-else-if="ranked.length === 0" class="mt-4 text-sm text-muted">Belum ada data anggota BEM.</p>
+      <div v-else class="mt-4 overflow-x-auto">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-2 py-2">Urutan</th>
-              <th class="px-2 py-2">Nama lengkap</th>
-              <th class="px-2 py-2">Jabatan</th>
-              <th class="px-2 py-2">Tanggal lahir</th>
-              <th v-if="auth.admin" class="px-2 py-2 text-right">Aksi</th>
+              <th>Urutan</th>
+              <th>Nama lengkap</th>
+              <th>Jabatan</th>
+              <th>Tanggal lahir</th>
+              <th v-if="auth.admin" class="text-right">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in ranked" :key="item.member.id" class="border-b align-middle last:border-b-0">
-              <td class="px-2 py-2">
-                <span class="inline-flex min-w-9 justify-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
-                  ke-{{ item.order }}
-                </span>
+            <tr v-for="item in ranked" :key="item.member.id">
+              <td class="whitespace-nowrap">
+                <span class="num text-xs text-navy">ke-{{ item.order }}</span>
               </td>
               <template v-if="editingId === item.member.id">
-                <td class="px-2 py-2">
-                  <input v-model="editForm.full_name" required class="w-full rounded border px-2 py-1" />
+                <td>
+                  <input v-model="editForm.full_name" aria-label="Nama lengkap" class="input min-w-48" />
                 </td>
-                <td class="px-2 py-2">
-                  <select v-model="editForm.position" class="w-full rounded border px-2 py-1">
+                <td>
+                  <select v-model="editForm.position" aria-label="Jabatan" class="input min-w-44">
                     <option v-for="(label, key) in BEM_POSITION_LABEL" :key="key" :value="key">{{ label }}</option>
                   </select>
                 </td>
-                <td class="px-2 py-2">
-                  <div class="flex gap-1">
-                    <select v-model.number="editForm.birth_day" class="rounded border px-2 py-1">
+                <td>
+                  <div class="flex gap-2">
+                    <select v-model.number="editForm.birth_day" aria-label="Tanggal lahir" class="input w-20">
                       <option v-for="d in dayOptions(editForm.birth_month)" :key="d" :value="d">{{ d }}</option>
                     </select>
-                    <select v-model.number="editForm.birth_month" class="rounded border px-2 py-1">
+                    <select v-model.number="editForm.birth_month" aria-label="Bulan lahir" class="input w-36">
                       <option v-for="(label, idx) in MONTHS" :key="label" :value="idx + 1">{{ label }}</option>
                     </select>
                   </div>
                 </td>
-                <td v-if="auth.admin" class="whitespace-nowrap px-2 py-2 text-right">
-                  <button
-                    type="button"
-                    class="rounded bg-gray-900 px-2 py-1 text-xs text-white"
-                    @click="saveEdit(item.member.id)"
-                  >
-                    Simpan
-                  </button>
-                  <button type="button" class="ml-1 rounded border px-2 py-1 text-xs" @click="cancelEdit">Batal</button>
+                <td v-if="auth.admin" class="whitespace-nowrap text-right">
+                  <div class="inline-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" @click="saveEdit(item.member.id)">Simpan</button>
+                    <button type="button" class="btn btn-quiet btn-sm" @click="cancelEdit">Batal</button>
+                  </div>
                 </td>
               </template>
               <template v-else>
-                <td class="px-2 py-2 font-medium">{{ item.member.full_name }}</td>
-                <td class="px-2 py-2">{{ BEM_POSITION_LABEL[item.member.position] }}</td>
-                <td class="px-2 py-2">{{ item.member.birth_day }} {{ MONTHS[item.member.birth_month - 1] }}</td>
-                <td v-if="auth.admin" class="whitespace-nowrap px-2 py-2 text-right">
-                  <button type="button" class="rounded border px-2 py-1 text-xs" @click="startEdit(item.member)">
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    class="ml-1 rounded border border-red-300 px-2 py-1 text-xs text-red-700"
-                    @click="removeMember(item.member)"
-                  >
-                    Hapus
-                  </button>
+                <td class="font-medium">{{ item.member.full_name }}</td>
+                <td class="whitespace-nowrap text-ink-soft">{{ BEM_POSITION_LABEL[item.member.position] }}</td>
+                <td class="whitespace-nowrap">{{ item.member.birth_day }} {{ MONTHS[item.member.birth_month - 1] }}</td>
+                <td v-if="auth.admin" class="whitespace-nowrap text-right">
+                  <div class="inline-flex gap-2">
+                    <button type="button" class="btn btn-quiet btn-sm" @click="startEdit(item.member)">Edit</button>
+                    <button type="button" class="btn btn-danger btn-sm" @click="removeMember(item.member)">Hapus</button>
+                  </div>
                 </td>
               </template>
             </tr>

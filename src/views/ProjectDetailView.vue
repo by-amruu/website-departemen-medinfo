@@ -89,6 +89,23 @@ function taskStatusOptions(task: ProjectTask): TaskStatus[] {
   return [...new Set([task.status, ...TASK_TRANSITIONS[task.status]])]
 }
 
+function statusTone(status: ProjectStatus): string {
+  if (status === 'BERJALAN' || status === 'REVIEW') return 'text-navy'
+  if (status === 'SELESAI' || status === 'DIBATALKAN') return 'text-muted'
+  if (status === 'DITUNDA') return 'text-alert'
+  return 'text-ink-soft'
+}
+
+function taskTone(status: TaskStatus): string {
+  if (status === 'DIKERJAKAN') return 'text-navy'
+  if (status === 'SELESAI') return 'text-muted'
+  return 'text-ink-soft'
+}
+
+function rowNumber(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
+
 function applyProject(p: Project) {
   project.value = p
   projectForm.title = p.title
@@ -239,161 +256,287 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex items-center justify-between gap-2">
-      <RouterLink to="/proker" class="text-sm underline">← Kembali ke daftar proker</RouterLink>
-      <button
-        v-if="auth.admin"
-        class="rounded border border-red-300 px-2 py-1 text-xs text-red-700"
-        @click="removeProject"
-      >
+  <div class="space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <RouterLink to="/proker" class="eyebrow transition-colors hover:text-navy">← Daftar proker</RouterLink>
+      <button v-if="auth.admin" type="button" class="btn btn-danger btn-sm" @click="removeProject">
         Hapus proker
       </button>
     </div>
 
-    <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
-    <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
+    <p v-if="error" class="notice-error">{{ error }}</p>
+    <p v-if="loading" class="eyebrow">Memuat...</p>
 
     <template v-else-if="project">
-      <section class="space-y-3 rounded border bg-white p-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 class="text-xl font-semibold">{{ project.title }}</h1>
-          <span class="text-xs text-gray-500">
-            {{ PROJECT_TYPE_LABEL[project.type] }} · {{ PROJECT_STATUS_LABEL[project.status] }} · Progres {{ project.progress }}%
+      <!-- Kepala proker -->
+      <header class="space-y-4">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="eyebrow">{{ PROJECT_TYPE_LABEL[project.type] }}</span>
+          <span class="text-rule" aria-hidden="true">/</span>
+          <span class="inline-flex items-center gap-2 text-xs text-ink-soft">
+            <span class="mark" :class="statusTone(project.status)" aria-hidden="true"></span>
+            {{ PROJECT_STATUS_LABEL[project.status] }}
           </span>
+          <span class="text-rule" aria-hidden="true">/</span>
+          <span class="eyebrow">Prioritas {{ PRIORITY_LABEL[project.priority] }}</span>
         </div>
-        <p v-if="!auth.admin" class="text-sm whitespace-pre-line">{{ project.description || 'Tidak ada deskripsi.' }}</p>
 
-        <form v-if="auth.admin" class="space-y-3" @submit.prevent="saveProject">
-          <input v-model="projectForm.title" required class="w-full rounded border px-2 py-1" placeholder="Judul" />
-          <textarea v-model="projectForm.description" class="w-full rounded border px-2 py-1" placeholder="Deskripsi" />
-          <div class="flex flex-wrap gap-3 text-sm">
-            <label>Tipe
-              <select v-model="projectForm.type" class="ml-1 rounded border px-2 py-1">
-                <option value="MEDINFO">Medinfo</option>
-                <option value="BEM">BEM</option>
-              </select>
-            </label>
-            <label>Status
-              <select v-model="projectForm.status" class="ml-1 rounded border px-2 py-1">
-                <option v-for="s in statusOptions" :key="s" :value="s">{{ PROJECT_STATUS_LABEL[s] }}</option>
-              </select>
-            </label>
-            <label>Prioritas
-              <select v-model="projectForm.priority" class="ml-1 rounded border px-2 py-1">
-                <option v-for="(label, key) in PRIORITY_LABEL" :key="key" :value="key">{{ label }}</option>
-              </select>
-            </label>
-            <label>PIC
-              <input
-                v-model="projectForm.owner_name"
-                placeholder="Ketik nama orang"
-                class="ml-1 rounded border px-2 py-1"
-              />
-            </label>
+        <h1 class="page-title">{{ project.title }}</h1>
+
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-rule py-4 sm:grid-cols-4">
+          <div>
+            <dt class="eyebrow">Penanggung jawab</dt>
+            <dd class="mt-1 text-sm font-medium">{{ project.owner_name || '—' }}</dd>
           </div>
-          <div class="flex flex-wrap gap-3 text-sm">
-            <label>Mulai <input v-model="projectForm.start_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
-            <label>Selesai <input v-model="projectForm.end_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
-            <label>Progres (%) <input v-model.number="projectForm.progress" type="number" min="0" max="100" class="ml-1 w-20 rounded border px-2 py-1" /></label>
+          <div>
+            <dt class="eyebrow">Mulai</dt>
+            <dd class="num mt-1 text-xs">{{ project.start_date ? formatDateId(project.start_date) : '—' }}</dd>
           </div>
-          <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-sm text-white">Simpan perubahan</button>
-        </form>
-        <p v-else class="text-sm text-gray-600">
-          PIC: {{ project.owner_name || '-' }}
-          <span v-if="project.start_date || project.end_date">
-            · {{ project.start_date ? formatDateId(project.start_date) : '?' }} – {{ project.end_date ? formatDateId(project.end_date) : '?' }}
-          </span>
+          <div>
+            <dt class="eyebrow">Tenggat</dt>
+            <dd class="num mt-1 text-xs">{{ project.end_date ? formatDateId(project.end_date) : '—' }}</dd>
+          </div>
+          <div>
+            <dt class="eyebrow">Progres</dt>
+            <dd class="num mt-1 text-xs">{{ project.progress }}%</dd>
+          </div>
+        </dl>
+
+        <p v-if="!auth.admin" class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+          {{ project.description || 'Tidak ada deskripsi.' }}
         </p>
-      </section>
+      </header>
 
-      <section class="space-y-3 rounded border bg-white p-4">
-        <h2 class="font-semibold">Tugas</h2>
-        <p v-if="tasks.length === 0" class="text-sm text-gray-500">Belum ada tugas.</p>
-        <div v-for="task in tasks" :key="task.id" class="space-y-2 rounded border p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <template v-if="auth.admin">
-              <input v-model="editTask(task.id).title" class="flex-1 rounded border px-2 py-1 text-sm" />
-            </template>
-            <span v-else class="font-medium">{{ task.title }}</span>
-            <span v-if="isTaskOverdue(task.due_date, today, task.status)" class="text-xs text-red-600">Terlambat</span>
-          </div>
-          <div class="flex flex-wrap items-end gap-3 text-sm">
-            <template v-if="auth.admin">
-              <label>Penanggung jawab
-                <input
-                  v-model="editTask(task.id).assignee_name"
-                  placeholder="Ketik nama orang"
-                  class="ml-1 rounded border px-2 py-1"
-                />
-              </label>
-              <label>Jatuh tempo
-                <input v-model="editTask(task.id).due_date" type="date" class="ml-1 rounded border px-2 py-1" />
-              </label>
-            </template>
-            <span v-else class="text-xs text-gray-500">
-              Penanggung jawab: {{ task.assignee_name || '-' }}
-              <span v-if="task.due_date"> · jatuh tempo {{ formatDateId(task.due_date) }}</span>
-            </span>
-            <template v-if="canEditTask(task)">
-              <label>Status
-                <select v-model="editTask(task.id).status" class="ml-1 rounded border px-2 py-1">
-                  <option v-for="s in taskStatusOptions(task)" :key="s" :value="s">{{ TASK_STATUS_LABEL[s] }}</option>
-                </select>
-              </label>
-              <input v-model="editTask(task.id).notes" placeholder="Catatan" class="flex-1 rounded border px-2 py-1" />
-              <button type="button" class="rounded border px-2 py-1" @click="saveTask(task)">Simpan</button>
-              <button
-                v-if="task.status !== 'SELESAI' && canTransitionTask(task.status, 'SELESAI')"
-                type="button"
-                class="rounded border px-2 py-1"
-                @click="completeTask(task)"
-              >
-                Selesaikan
-              </button>
-            </template>
-            <button
-              v-if="auth.admin"
-              type="button"
-              class="rounded border border-red-300 px-2 py-1 text-xs text-red-700"
-              @click="removeTask(task.id)"
-            >
-              Hapus
-            </button>
+      <!-- Form edit proker (admin) -->
+      <form v-if="auth.admin" class="ledger space-y-5 pt-4" @submit.prevent="saveProject">
+        <h2 class="section-title">Ubah proker</h2>
+        <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-12">
+          <label class="sm:col-span-2 lg:col-span-12">
+            <span class="field-label">Judul</span>
+            <input v-model="projectForm.title" required placeholder="Judul proker" class="input" />
+          </label>
+          <label class="sm:col-span-2 lg:col-span-12">
+            <span class="field-label">Deskripsi</span>
+            <textarea v-model="projectForm.description" rows="3" placeholder="Deskripsi proker" class="input"></textarea>
+          </label>
+          <label class="lg:col-span-2">
+            <span class="field-label">Tipe</span>
+            <select v-model="projectForm.type" class="input">
+              <option value="MEDINFO">Medinfo</option>
+              <option value="BEM">BEM</option>
+            </select>
+          </label>
+          <label class="lg:col-span-3">
+            <span class="field-label">Status</span>
+            <select v-model="projectForm.status" class="input">
+              <option v-for="s in statusOptions" :key="s" :value="s">{{ PROJECT_STATUS_LABEL[s] }}</option>
+            </select>
+          </label>
+          <label class="lg:col-span-2">
+            <span class="field-label">Prioritas</span>
+            <select v-model="projectForm.priority" class="input">
+              <option v-for="(label, key) in PRIORITY_LABEL" :key="key" :value="key">{{ label }}</option>
+            </select>
+          </label>
+          <label class="lg:col-span-5">
+            <span class="field-label">PIC</span>
+            <input v-model="projectForm.owner_name" placeholder="Ketik nama orang" class="input" />
+          </label>
+          <label class="lg:col-span-3">
+            <span class="field-label">Mulai</span>
+            <input v-model="projectForm.start_date" type="date" class="input" />
+          </label>
+          <label class="lg:col-span-3">
+            <span class="field-label">Selesai</span>
+            <input v-model="projectForm.end_date" type="date" class="input" />
+          </label>
+          <label class="lg:col-span-2">
+            <span class="field-label">Progres (%)</span>
+            <input v-model.number="projectForm.progress" type="number" min="0" max="100" class="input" />
+          </label>
+          <div class="flex items-end sm:col-span-2 lg:col-span-4">
+            <button type="submit" class="btn btn-primary">Simpan perubahan</button>
           </div>
         </div>
+      </form>
 
-        <form v-if="auth.admin" class="flex flex-wrap items-end gap-3 text-sm" @submit.prevent="addTask">
-          <input v-model="taskForm.title" required placeholder="Judul tugas baru" class="flex-1 rounded border px-2 py-1" />
-          <label>Penanggung jawab
-            <input
-              v-model="taskForm.assignee_name"
-              placeholder="Ketik nama orang"
-              class="ml-1 rounded border px-2 py-1"
-            />
-          </label>
-          <label>Jatuh tempo <input v-model="taskForm.due_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
-          <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-white">Tambah tugas</button>
+      <!-- Tugas -->
+      <section class="ledger pt-4">
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <p class="eyebrow">Pekerjaan</p>
+            <h2 class="section-title mt-1">Tugas</h2>
+          </div>
+          <span class="num text-[11px] text-muted">{{ tasks.length }} tugas</span>
+        </div>
+
+        <p v-if="tasks.length === 0" class="mt-4 text-sm text-muted">Belum ada tugas.</p>
+
+        <template v-else>
+          <!-- Kepala kolom (admin) -->
+          <div
+            v-if="auth.admin"
+            class="mt-4 hidden grid-cols-[2rem_1fr] gap-x-3 border-b border-rule pb-2 sm:grid"
+          >
+            <span></span>
+            <div class="grid grid-cols-12 gap-x-5">
+              <span class="eyebrow col-span-5">Judul tugas</span>
+              <span class="eyebrow col-span-3">Penanggung jawab</span>
+              <span class="eyebrow col-span-2">Jatuh tempo</span>
+              <span class="eyebrow col-span-2">Status</span>
+            </div>
+          </div>
+
+          <ol>
+            <li
+              v-for="(task, idx) in tasks"
+              :key="task.id"
+              class="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-rule py-4 last:border-b-0"
+            >
+              <span class="num pt-1.5 text-[11px] text-muted">{{ rowNumber(idx) }}</span>
+
+              <!-- Admin: edit inline -->
+              <div v-if="canEditTask(task)" class="min-w-0 space-y-3">
+                <div class="grid gap-x-5 gap-y-2 sm:grid-cols-12">
+                  <input
+                    v-model="editTask(task.id).title"
+                    aria-label="Judul tugas"
+                    placeholder="Judul tugas"
+                    class="input font-medium sm:col-span-5"
+                  />
+                  <input
+                    v-model="editTask(task.id).assignee_name"
+                    aria-label="Penanggung jawab"
+                    placeholder="Penanggung jawab"
+                    class="input sm:col-span-3"
+                  />
+                  <input
+                    v-model="editTask(task.id).due_date"
+                    type="date"
+                    aria-label="Jatuh tempo"
+                    class="input sm:col-span-2"
+                  />
+                  <select v-model="editTask(task.id).status" aria-label="Status" class="input sm:col-span-2">
+                    <option v-for="s in taskStatusOptions(task)" :key="s" :value="s">{{ TASK_STATUS_LABEL[s] }}</option>
+                  </select>
+                </div>
+                <div class="flex flex-wrap items-end gap-2">
+                  <input
+                    v-model="editTask(task.id).notes"
+                    aria-label="Catatan tugas"
+                    placeholder="Catatan tugas (opsional)"
+                    class="input min-w-40 flex-1"
+                  />
+                  <button type="button" class="btn btn-primary btn-sm" @click="saveTask(task)">Simpan</button>
+                  <button
+                    v-if="task.status !== 'SELESAI' && canTransitionTask(task.status, 'SELESAI')"
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    @click="completeTask(task)"
+                  >
+                    Selesaikan
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" @click="removeTask(task.id)">Hapus</button>
+                </div>
+                <p v-if="isTaskOverdue(task.due_date, today, task.status)" class="eyebrow eyebrow-alert">
+                  Terlambat
+                </p>
+              </div>
+
+              <!-- Non-admin: baca saja -->
+              <div v-else class="min-w-0">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span class="font-medium">{{ task.title }}</span>
+                  <span v-if="isTaskOverdue(task.due_date, today, task.status)" class="eyebrow eyebrow-alert">
+                    Terlambat
+                  </span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+                  <span class="inline-flex items-center gap-2">
+                    <span class="mark" :class="taskTone(task.status)" aria-hidden="true"></span>
+                    {{ TASK_STATUS_LABEL[task.status] }}
+                  </span>
+                  <span>Penanggung jawab: {{ task.assignee_name || '—' }}</span>
+                  <span v-if="task.due_date" class="num">Jatuh tempo {{ formatDateId(task.due_date) }}</span>
+                  <span v-if="task.notes">{{ task.notes }}</span>
+                </div>
+              </div>
+            </li>
+          </ol>
+        </template>
+
+        <!-- Tambah tugas (admin) -->
+        <form v-if="auth.admin" class="mt-5 border-t border-rule pt-4" @submit.prevent="addTask">
+          <p class="eyebrow mb-3">Tambah tugas baru</p>
+          <div class="grid items-end gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-12">
+            <label class="sm:col-span-2 lg:col-span-4">
+              <span class="field-label">Judul tugas</span>
+              <input v-model="taskForm.title" required placeholder="mis. Desain feed" class="input" />
+            </label>
+            <label class="lg:col-span-3">
+              <span class="field-label">Penanggung jawab</span>
+              <input v-model="taskForm.assignee_name" placeholder="Ketik nama orang" class="input" />
+            </label>
+            <label class="lg:col-span-2">
+              <span class="field-label">Jatuh tempo</span>
+              <input v-model="taskForm.due_date" type="date" class="input" />
+            </label>
+            <div class="lg:col-span-3">
+              <button type="submit" class="btn btn-primary w-full">Tambah tugas</button>
+            </div>
+          </div>
         </form>
       </section>
 
-      <section class="space-y-3 rounded border bg-white p-4">
-        <h2 class="font-semibold">Riwayat update progres</h2>
-        <form v-if="auth.admin" class="space-y-2" @submit.prevent="addUpdate">
-          <textarea v-model="updateForm.content" required placeholder="Tulis update progres..." class="w-full rounded border px-2 py-1 text-sm" />
-          <div class="flex items-end gap-3 text-sm">
-            <label>Progres baru (%) <input v-model="updateForm.progress" type="number" min="0" max="100" class="ml-1 w-20 rounded border px-2 py-1" /></label>
-            <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-white">Tambah update</button>
+      <!-- Riwayat update -->
+      <section class="ledger pt-4">
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <p class="eyebrow">Catatan</p>
+            <h2 class="section-title mt-1">Riwayat update progres</h2>
           </div>
+          <span class="num text-[11px] text-muted">{{ updates.length }} update</span>
+        </div>
+
+        <form
+          v-if="auth.admin"
+          class="mt-4 flex flex-wrap items-end gap-3 border-b border-rule pb-4"
+          @submit.prevent="addUpdate"
+        >
+          <label class="min-w-60 flex-1">
+            <span class="field-label">Update progres</span>
+            <textarea
+              v-model="updateForm.content"
+              required
+              rows="2"
+              placeholder="Tulis update progres..."
+              class="input"
+            ></textarea>
+          </label>
+          <label class="w-28">
+            <span class="field-label">Progres baru (%)</span>
+            <input v-model="updateForm.progress" type="number" min="0" max="100" class="input" />
+          </label>
+          <button type="submit" class="btn btn-primary">Tambah update</button>
         </form>
-        <p v-if="updates.length === 0" class="text-sm text-gray-500">Belum ada update.</p>
-        <ul v-else class="space-y-2 text-sm">
-          <li v-for="u in updates" :key="u.id" class="rounded border p-2">
-            <div class="text-xs text-gray-500">
-              {{ memberName(u.user_id) }} · {{ new Date(u.created_at).toLocaleString('id-ID') }}
-              <span v-if="u.progress_snapshot !== null"> · progres {{ u.progress_snapshot }}%</span>
+
+        <p v-if="updates.length === 0" class="mt-4 text-sm text-muted">Belum ada update.</p>
+        <ul v-else class="mt-2">
+          <li
+            v-for="u in updates"
+            :key="u.id"
+            class="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[11rem_1fr]"
+          >
+            <div>
+              <div class="text-xs font-medium text-ink">{{ memberName(u.user_id) }}</div>
+              <div class="num mt-1 text-[10px] leading-relaxed text-muted">
+                {{ new Date(u.created_at).toLocaleString('id-ID') }}
+              </div>
+              <div v-if="u.progress_snapshot !== null" class="eyebrow eyebrow-navy mt-1">
+                Progres {{ u.progress_snapshot }}%
+              </div>
             </div>
-            <p class="whitespace-pre-line">{{ u.content }}</p>
+            <p class="whitespace-pre-line text-sm leading-relaxed text-ink-soft">{{ u.content }}</p>
           </li>
         </ul>
       </section>

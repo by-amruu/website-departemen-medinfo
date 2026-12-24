@@ -37,6 +37,13 @@ const filtered = computed(() =>
   ),
 )
 
+function statusTone(status: ProjectStatus): string {
+  if (status === 'BERJALAN' || status === 'REVIEW') return 'text-navy'
+  if (status === 'SELESAI' || status === 'DIBATALKAN') return 'text-muted'
+  if (status === 'DITUNDA') return 'text-alert'
+  return 'text-ink-soft'
+}
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -73,89 +80,121 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h1 class="text-xl font-semibold">Program Kerja</h1>
-      <button v-if="auth.admin" class="rounded bg-gray-900 px-3 py-1 text-sm text-white" @click="showForm = !showForm">
-        {{ showForm ? 'Tutup' : '+ Proker baru' }}
+  <div class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Program kerja</p>
+        <h1 class="page-title mt-2">Program Kerja</h1>
+        <p class="lede mt-2">{{ projects.length }} proker tercatat, dari perencanaan sampai selesai.</p>
+      </div>
+      <button
+        v-if="auth.admin"
+        type="button"
+        class="btn"
+        :class="showForm ? 'btn-quiet' : 'btn-primary'"
+        @click="showForm = !showForm"
+      >
+        {{ showForm ? 'Tutup form' : '+ Proker baru' }}
       </button>
     </div>
 
-    <p v-if="error" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ error }}</p>
+    <p v-if="error" class="notice-error">{{ error }}</p>
 
-    <form v-if="showForm" class="space-y-3 rounded border bg-white p-4" @submit.prevent="submit">
-      <h2 class="font-semibold">Buat proker</h2>
-      <input v-model="form.title" required placeholder="Judul proker" class="w-full rounded border px-2 py-1" />
-      <textarea v-model="form.description" placeholder="Deskripsi (opsional)" class="w-full rounded border px-2 py-1" />
-      <div class="flex flex-wrap gap-3 text-sm">
-        <label>Tipe
-          <select v-model="form.type" class="ml-1 rounded border px-2 py-1">
+    <form v-if="showForm" class="ledger space-y-5 pt-4" @submit.prevent="submit">
+      <h2 class="section-title">Buat proker</h2>
+      <div class="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-12">
+        <label class="lg:col-span-6">
+          <span class="field-label">Judul proker</span>
+          <input v-model="form.title" required placeholder="mis. Publikasi Musyawarah Besar" class="input" />
+        </label>
+        <label class="lg:col-span-3">
+          <span class="field-label">Tipe</span>
+          <select v-model="form.type" class="input">
             <option value="MEDINFO">Medinfo</option>
             <option value="BEM">BEM</option>
           </select>
         </label>
-        <label>Prioritas
-          <select v-model="form.priority" class="ml-1 rounded border px-2 py-1">
+        <label class="lg:col-span-3">
+          <span class="field-label">Prioritas</span>
+          <select v-model="form.priority" class="input">
             <option v-for="(label, key) in PRIORITY_LABEL" :key="key" :value="key">{{ label }}</option>
           </select>
         </label>
-        <label>Penanggung jawab
-          <input
-            v-model="form.owner_name"
-            placeholder="Ketik nama orang"
-            class="ml-1 rounded border px-2 py-1"
-          />
+        <label class="sm:col-span-2 lg:col-span-4">
+          <span class="field-label">Penanggung jawab</span>
+          <input v-model="form.owner_name" placeholder="Ketik nama orang" class="input" />
+        </label>
+        <label class="lg:col-span-4">
+          <span class="field-label">Mulai</span>
+          <input v-model="form.start_date" type="date" class="input" />
+        </label>
+        <label class="lg:col-span-4">
+          <span class="field-label">Selesai</span>
+          <input v-model="form.end_date" type="date" class="input" />
+        </label>
+        <label class="sm:col-span-2 lg:col-span-12">
+          <span class="field-label">Deskripsi (opsional)</span>
+          <textarea v-model="form.description" rows="2" placeholder="Tujuan dan catatan singkat proker" class="input"></textarea>
         </label>
       </div>
-      <div class="flex flex-wrap gap-3 text-sm">
-        <label>Mulai <input v-model="form.start_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
-        <label>Selesai <input v-model="form.end_date" type="date" class="ml-1 rounded border px-2 py-1" /></label>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Simpan proker</button>
+        <button type="button" class="btn btn-quiet" @click="showForm = false">Batal</button>
       </div>
-      <button type="submit" class="rounded bg-gray-900 px-3 py-1 text-sm text-white">Simpan</button>
     </form>
 
-    <div class="flex flex-wrap gap-3 text-sm">
-      <label>Filter tipe
-        <select v-model="filterType" class="ml-1 rounded border px-2 py-1">
-          <option value="">Semua</option>
-          <option value="MEDINFO">Medinfo</option>
-          <option value="BEM">BEM</option>
-        </select>
-      </label>
-      <label>Filter status
-        <select v-model="filterStatus" class="ml-1 rounded border px-2 py-1">
-          <option value="">Semua</option>
-          <option v-for="(label, key) in PROJECT_STATUS_LABEL" :key="key" :value="key">{{ label }}</option>
-        </select>
-      </label>
+    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-rule pb-4">
+      <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+        <label class="w-40">
+          <span class="field-label">Filter tipe</span>
+          <select v-model="filterType" class="input">
+            <option value="">Semua</option>
+            <option value="MEDINFO">Medinfo</option>
+            <option value="BEM">BEM</option>
+          </select>
+        </label>
+        <label class="w-44">
+          <span class="field-label">Filter status</span>
+          <select v-model="filterStatus" class="input">
+            <option value="">Semua</option>
+            <option v-for="(label, key) in PROJECT_STATUS_LABEL" :key="key" :value="key">{{ label }}</option>
+          </select>
+        </label>
+      </div>
+      <span class="num text-[11px] text-muted">{{ filtered.length }} dari {{ projects.length }} proker</span>
     </div>
 
-    <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
-    <p v-else-if="filtered.length === 0" class="text-sm text-gray-500">Belum ada proker.</p>
-    <div v-else class="overflow-x-auto rounded border bg-white">
-      <table class="w-full text-left text-sm">
-        <thead class="border-b bg-gray-50 text-xs uppercase text-gray-500">
+    <p v-if="loading" class="eyebrow">Memuat...</p>
+    <p v-else-if="filtered.length === 0" class="text-sm text-muted">Belum ada proker.</p>
+    <div v-else class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
           <tr>
-            <th class="px-3 py-2">Judul</th>
-            <th class="px-3 py-2">Tipe</th>
-            <th class="px-3 py-2">Status</th>
-            <th class="px-3 py-2">Prioritas</th>
-            <th class="px-3 py-2">PIC</th>
-            <th class="px-3 py-2">Tenggat</th>
-            <th class="px-3 py-2">Progres</th>
+            <th>Judul</th>
+            <th>Tipe</th>
+            <th>Status</th>
+            <th>Prioritas</th>
+            <th>PIC</th>
+            <th>Tenggat</th>
+            <th>Progres</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="p in filtered" :key="p.id" class="border-b last:border-b-0">
-            <td class="px-3 py-2">
-              <RouterLink :to="`/proker/${p.id}`" class="font-medium underline">{{ p.title }}</RouterLink>
+          <tr v-for="p in filtered" :key="p.id">
+            <td>
+              <RouterLink :to="`/proker/${p.id}`" class="link link-strong">{{ p.title }}</RouterLink>
             </td>
-            <td class="px-3 py-2">{{ PROJECT_TYPE_LABEL[p.type] }}</td>
-            <td class="px-3 py-2">{{ PROJECT_STATUS_LABEL[p.status] }}</td>
-            <td class="px-3 py-2">{{ PRIORITY_LABEL[p.priority] }}</td>
-            <td class="px-3 py-2">{{ p.owner_name || '-' }}</td>
-            <td class="px-3 py-2">{{ p.end_date ? formatDateId(p.end_date) : '-' }}</td>
-            <td class="px-3 py-2">{{ p.progress }}%</td>
+            <td class="whitespace-nowrap">{{ PROJECT_TYPE_LABEL[p.type] }}</td>
+            <td class="whitespace-nowrap">
+              <span class="inline-flex items-center gap-2">
+                <span class="mark" :class="statusTone(p.status)" aria-hidden="true"></span>
+                {{ PROJECT_STATUS_LABEL[p.status] }}
+              </span>
+            </td>
+            <td class="whitespace-nowrap text-ink-soft">{{ PRIORITY_LABEL[p.priority] }}</td>
+            <td>{{ p.owner_name || '—' }}</td>
+            <td class="num whitespace-nowrap text-xs">{{ p.end_date ? formatDateId(p.end_date) : '—' }}</td>
+            <td class="num whitespace-nowrap text-xs">{{ p.progress }}%</td>
           </tr>
         </tbody>
       </table>

@@ -64,33 +64,99 @@ async function logout() {
 
 <template>
   <RouterView v-if="isLogin" />
-  <div v-else class="min-h-screen bg-gray-50 text-gray-900">
-    <header class="border-b bg-white">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2">
-        <RouterLink to="/" class="font-semibold">Medinfo</RouterLink>
-        <nav v-if="auth.profile" class="flex flex-wrap gap-3 text-sm">
+  <div v-else class="min-h-screen bg-paper text-ink lg:flex">
+    <!-- Rail kiri tetap (desktop) -->
+    <aside
+      class="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-ink lg:bg-paper lg:px-7 lg:py-8"
+    >
+      <RouterLink to="/" class="block w-fit">
+        <span class="block text-[1.65rem] font-bold leading-none tracking-[-0.045em]">MEDINFO</span>
+        <span class="mt-2.5 block h-[3px] w-8 bg-navy"></span>
+        <span class="eyebrow mt-3 block">Media &amp; Informasi</span>
+      </RouterLink>
+
+      <nav v-if="auth.profile" class="mt-10 flex flex-col" aria-label="Navigasi utama">
+        <RouterLink
+          v-for="(item, idx) in nav"
+          :key="item.to"
+          :to="item.to"
+          class="-ml-7 flex items-baseline gap-3 border-l-2 py-1.5 pl-7 pr-2 text-sm transition-colors"
+          :class="
+            isNavActive(item.to)
+              ? 'border-navy font-medium text-navy'
+              : 'border-transparent text-ink-soft hover:border-rule hover:text-ink'
+          "
+        >
+          <span
+            class="num text-[10px] tabular-nums"
+            :class="isNavActive(item.to) ? 'text-navy' : 'text-muted'"
+          >
+            {{ String(idx + 1).padStart(2, '0') }}
+          </span>
+          <span>{{ item.label }}</span>
+        </RouterLink>
+      </nav>
+
+      <div class="flex-1"></div>
+
+      <div v-if="auth.profile" class="border-t border-rule pt-4">
+        <RouterLink to="/profil" class="group block">
+          <span class="block truncate text-sm font-medium transition-colors group-hover:text-navy">
+            {{ auth.profile.name }}
+          </span>
+          <span class="eyebrow mt-0.5 block">{{ ROLE_LABEL[auth.profile.role] }}</span>
+        </RouterLink>
+        <button type="button" class="btn btn-quiet btn-sm mt-3 w-full" @click="logout">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Header + nav horizontal (mobile/tablet) -->
+      <header class="sticky top-0 z-20 border-b border-ink bg-paper lg:hidden">
+        <div class="flex items-center justify-between gap-3 px-5 pt-4">
+          <RouterLink to="/" class="flex items-center gap-2">
+            <span class="text-lg font-bold leading-none tracking-[-0.04em]">MEDINFO</span>
+            <span class="h-1.5 w-1.5 bg-navy"></span>
+          </RouterLink>
+          <div v-if="auth.profile" class="flex items-center gap-3 text-xs">
+            <RouterLink to="/profil" class="max-w-36 truncate font-medium hover:text-navy">
+              {{ auth.profile.name }}
+            </RouterLink>
+            <button
+              type="button"
+              class="text-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink"
+              @click="logout"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+        <nav
+          v-if="auth.profile"
+          class="mt-3 flex gap-5 overflow-x-auto px-5 pb-3 text-sm"
+          aria-label="Navigasi utama"
+        >
           <RouterLink
             v-for="item in nav"
             :key="item.to"
             :to="item.to"
-            class="hover:underline"
-            :class="isNavActive(item.to) ? 'font-semibold underline' : ''"
+            class="shrink-0 whitespace-nowrap border-b-2 pb-1.5 transition-colors"
+            :class="
+              isNavActive(item.to)
+                ? 'border-navy font-medium text-navy'
+                : 'border-transparent text-ink-soft hover:text-ink'
+            "
           >
             {{ item.label }}
           </RouterLink>
         </nav>
-        <div v-if="auth.profile" class="ml-auto flex items-center gap-3 text-sm">
-          <RouterLink to="/profil" class="hover:underline">
-            {{ auth.profile.name }} ({{ ROLE_LABEL[auth.profile.role] }})
-          </RouterLink>
-          <button class="rounded border px-2 py-1" @click="logout">Keluar</button>
-        </div>
-      </div>
-    </header>
-    <main class="mx-auto max-w-6xl p-4">
-      <p v-if="auth.loading" class="text-sm text-gray-500">Memuat...</p>
-      <RouterView v-else />
-    </main>
+      </header>
+
+      <main class="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <p v-if="auth.loading" class="eyebrow">Memuat...</p>
+        <RouterView v-else />
+      </main>
+    </div>
   </div>
   <ToastHost />
 </template>

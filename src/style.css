@@ -3,3 +3,313 @@
 /* Folder skill/agent tidak berisi kelas UI aplikasi; jangan ikut dipindai Tailwind. */
 @source not "../.opencode";
 @source not "../tests";
+
+/* ----------------------------------------------------------------------------
+   Swiss Editorial — BEM Navy
+   Kertas hangat, tinta hitam, satu aksen biru dongker, hairline sebagai pemisah.
+   ---------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-paper: #f5f4f0;
+  --color-paper-deep: #eceae3;
+  --color-ink: #141414;
+  --color-ink-soft: #3b3b38;
+  --color-muted: #6b6b68;
+  --color-rule: #d6d5ce;
+  --color-navy: #1b365d;
+  --color-navy-deep: #122746;
+  --color-navy-wash: #e7ecf3;
+  --color-alert: #c62828;
+  --color-alert-wash: #f8eae8;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-navy);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Label kecil monospace untuk metadata, kolom tabel, dan tanggal. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .eyebrow-navy {
+    color: var(--color-navy);
+  }
+  .eyebrow-alert {
+    color: var(--color-alert);
+  }
+
+  .page-title {
+    font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  .section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .lede {
+    max-width: 42rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Kotak penanda status — pengganti pill/badge berwarna. */
+  .mark {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+  }
+
+  .link {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 4px;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
+  }
+  .link:hover {
+    color: var(--color-navy);
+    text-decoration-color: var(--color-navy);
+  }
+  .link-strong {
+    font-weight: 500;
+    text-decoration-color: var(--color-ink);
+  }
+  .link-strong:hover {
+    text-decoration-color: var(--color-navy);
+  }
+
+  /* Form: label di atas, input hanya garis bawah, fokus biru dongker. */
+  .field-label {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--color-ink-soft);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0 0.45rem;
+    border: 0;
+    border-bottom: 1px solid #b9b8b0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .input::placeholder {
+    color: #9a9992;
+  }
+  .input:hover {
+    border-bottom-color: var(--color-muted);
+  }
+  .input:focus {
+    outline: none;
+    border-bottom-color: var(--color-navy);
+    box-shadow: 0 1px 0 0 var(--color-navy);
+  }
+  textarea.input {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+  select.input {
+    cursor: pointer;
+  }
+  input[type="date"].input {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  input[type="number"].input {
+    font-family: var(--font-mono);
+  }
+
+  /* Tombol: sudut tajam, tanpa bayangan. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-navy);
+    color: #ffffff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-navy-deep);
+  }
+  .btn-outline {
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-navy);
+    color: #ffffff;
+  }
+  .btn-quiet {
+    border-color: var(--color-rule);
+    color: var(--color-ink-soft);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+  }
+  .btn-danger {
+    border-color: #d9a4a1;
+    color: var(--color-alert);
+  }
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--color-alert);
+    background: var(--color-alert);
+    color: #ffffff;
+  }
+  .btn-danger-solid {
+    background: var(--color-alert);
+    color: #ffffff;
+  }
+  .btn-danger-solid:hover:not(:disabled) {
+    background: #a51f1f;
+  }
+  .btn-sm {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  /* Tabel indeks: garis atas tegas, baris hairline, tanpa kotak. */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+  .data-table th {
+    padding: 0 0.75rem 0.55rem 0;
+    border-bottom: 1px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.8rem 0.75rem 0.8rem 0;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: middle;
+  }
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-right: 0;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* Blok/section editorial: garis atas tinta, tanpa kartu. */
+  .ledger {
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .notice-error {
+    border-left: 3px solid var(--color-alert);
+    background: var(--color-alert-wash);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #8e1f1f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -61,73 +61,94 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-xl font-semibold">Ulang Tahun Anggota BEM</h1>
-      <p class="text-sm text-gray-600">
-        Urutan ke-berapa dihitung otomatis dari ulang tahun yang paling dekat dengan hari ini ({{ currentYear }}).
-      </p>
+  <div class="space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">BEM · {{ currentYear }}</p>
+        <h1 class="page-title mt-2">Ulang Tahun Anggota BEM</h1>
+        <p class="lede mt-2">
+          Urutan dihitung otomatis dari ulang tahun yang paling dekat dengan hari ini.
+        </p>
+      </div>
+      <RouterLink v-if="auth.admin" to="/anggota" class="btn btn-quiet btn-sm">
+        Kelola Anggota BEM
+      </RouterLink>
     </div>
 
-    <p v-if="loadError" class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ loadError }}</p>
+    <p v-if="loadError" class="notice-error">{{ loadError }}</p>
 
-    <section class="space-y-3 rounded border bg-white p-4">
+    <section class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="font-semibold">Daftar ulang tahun ({{ ranked.length }} anggota)</h2>
-        <RouterLink v-if="auth.admin" to="/anggota" class="text-xs underline">Kelola data di Anggota BEM</RouterLink>
+        <h2 class="section-title">Daftar ulang tahun</h2>
+        <span class="num text-[11px] text-muted">{{ ranked.length }} anggota</span>
       </div>
 
-      <p v-if="loading" class="text-sm text-gray-500">Memuat...</p>
-      <p v-else-if="ranked.length === 0" class="text-sm text-gray-500">
+      <p v-if="loading" class="eyebrow mt-4">Memuat...</p>
+      <p v-else-if="ranked.length === 0" class="mt-4 text-sm text-muted">
         Belum ada data anggota BEM. Tambahkan lewat halaman
-        <RouterLink v-if="auth.admin" to="/anggota" class="underline">Anggota BEM</RouterLink>.
+        <RouterLink v-if="auth.admin" to="/anggota" class="link">Anggota BEM</RouterLink>.
       </p>
-      <ul v-else class="divide-y text-sm">
+      <ol v-else class="mt-4">
         <li
           v-for="item in ranked"
           :key="item.member.id"
-          class="flex flex-wrap items-center justify-between gap-3 py-3"
+          class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-rule py-4 last:border-b-0"
         >
-          <div class="flex min-w-0 items-start gap-3">
-            <span class="mt-0.5 inline-flex min-w-12 justify-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
+          <div class="flex min-w-0 flex-1 items-baseline gap-4">
+            <span
+              class="num w-12 shrink-0 text-[11px]"
+              :class="item.design_done ? 'text-muted' : 'text-navy'"
+            >
               ke-{{ item.order }}
             </span>
             <div class="min-w-0">
-              <div class="font-medium">
+              <div
+                class="text-base font-medium tracking-tight sm:text-lg"
+                :class="item.design_done ? 'text-muted line-through decoration-rule decoration-1' : ''"
+              >
                 {{ item.member.full_name }}
-                <span class="ml-1 rounded bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600">
-                  {{ BEM_POSITION_LABEL[item.member.position] }}
-                </span>
               </div>
-              <div class="text-xs text-gray-500">
-                {{ formatDayMonthId(item.member.birth_month, item.member.birth_day) }} ·
-                <span :class="item.days_until === 0 ? 'font-semibold text-green-700' : ''">
-                  {{ countdownLabel(item.days_until) }}
-                </span>
-                <span v-if="item.design_done" class="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
-                  Desain {{ currentYear }} selesai
-                </span>
+              <div class="eyebrow mt-1">
+                {{ BEM_POSITION_LABEL[item.member.position] }}
+                <template v-if="item.design_done"> · Desain {{ currentYear }} selesai</template>
               </div>
             </div>
           </div>
-          <button
-            v-if="auth.admin"
-            type="button"
-            :disabled="busyId === item.member.id"
-            class="rounded border px-3 py-1 text-xs disabled:opacity-50"
-            :class="item.design_done ? '' : 'border-emerald-300 text-emerald-700'"
-            @click="toggleDesignDone(item)"
-          >
-            {{
-              busyId === item.member.id
-                ? 'Memproses...'
-                : item.design_done
-                  ? 'Batalkan tanda'
-                  : 'Tandai desain selesai'
-            }}
-          </button>
+
+          <div class="flex items-center gap-5 sm:gap-7">
+            <div class="text-right">
+              <div
+                class="num text-lg font-medium tracking-tight sm:text-xl"
+                :class="item.design_done ? 'text-muted' : 'text-ink'"
+              >
+                {{ formatDayMonthId(item.member.birth_month, item.member.birth_day) }}
+              </div>
+              <div
+                class="eyebrow mt-0.5"
+                :class="item.days_until === 0 && !item.design_done ? 'eyebrow-navy' : ''"
+              >
+                {{ countdownLabel(item.days_until) }}
+              </div>
+            </div>
+            <button
+              v-if="auth.admin"
+              type="button"
+              :disabled="busyId === item.member.id"
+              class="btn btn-sm"
+              :class="item.design_done ? 'btn-quiet' : 'btn-outline'"
+              @click="toggleDesignDone(item)"
+            >
+              {{
+                busyId === item.member.id
+                  ? 'Memproses...'
+                  : item.design_done
+                    ? 'Batalkan tanda'
+                    : 'Tandai desain selesai'
+              }}
+            </button>
+          </div>
         </li>
-      </ul>
+      </ol>
     </section>
   </div>
 </template>

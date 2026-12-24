@@ -6,23 +6,31 @@ const auth = useAuthStore()
 </script>
 
 <template>
-  <div class="max-w-md space-y-4">
-    <h1 class="text-xl font-semibold">Profil Saya</h1>
-    <section v-if="auth.profile" class="space-y-3 rounded border bg-white p-4 text-sm">
-      <div>
-        <div class="text-xs text-gray-500">Nama</div>
-        <div class="font-medium">{{ auth.profile.name }}</div>
-      </div>
-      <div>
-        <div class="text-xs text-gray-500">Email</div>
-        <div class="break-all">{{ auth.profile.email }}</div>
-      </div>
-      <div>
-        <div class="text-xs text-gray-500">Role</div>
-        <div>{{ ROLE_LABEL[auth.profile.role] }}</div>
-      </div>
-      <p class="text-xs text-gray-500">
-        Data anggota BEM untuk ulang tahun diinput di halaman <RouterLink to="/anggota" class="underline">Anggota BEM</RouterLink>.
+  <div class="max-w-2xl space-y-8">
+    <div>
+      <p class="eyebrow">Akun</p>
+      <h1 class="page-title mt-2">Profil Saya</h1>
+    </div>
+
+    <section v-if="auth.profile" class="ledger pt-4">
+      <dl class="text-sm">
+        <div class="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-rule py-3">
+          <dt class="eyebrow pt-0.5">Nama</dt>
+          <dd class="font-medium">{{ auth.profile.name }}</dd>
+        </div>
+        <div class="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-rule py-3">
+          <dt class="eyebrow pt-0.5">Email</dt>
+          <dd class="break-all">{{ auth.profile.email }}</dd>
+        </div>
+        <div class="grid grid-cols-[7.5rem_1fr] gap-4 py-3">
+          <dt class="eyebrow pt-0.5">Role</dt>
+          <dd>{{ ROLE_LABEL[auth.profile.role] }}</dd>
+        </div>
+      </dl>
+
+      <p class="mt-5 max-w-md text-xs leading-relaxed text-muted">
+        Data anggota BEM untuk ulang tahun diinput di halaman
+        <RouterLink to="/anggota" class="link">Anggota BEM</RouterLink>.
       </p>
     </section>
   </div>
