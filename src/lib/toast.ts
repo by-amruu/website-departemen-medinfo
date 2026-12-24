@@ -10,6 +10,10 @@ export interface ToastItem {
   message: string
   confirmLabel?: string
   cancelLabel?: string
+  /** Gaya tombol konfirmasi: merah (bahaya) atau dongker (aksi biasa). */
+  tone?: 'danger' | 'primary'
+  /** Tampilkan toast respon sebagai pop-up di tengah layar, bukan di kanan bawah. */
+  center?: boolean
   busy?: boolean
   onConfirm?: () => void | Promise<void>
   timer?: ReturnType<typeof setTimeout>
@@ -37,8 +41,8 @@ export function dismissToast(id: number): void {
   if (removed?.timer) clearTimeout(removed.timer)
 }
 
-export function toastSuccess(message: string): number {
-  return push({ type: 'success', message }, 4000)
+export function toastSuccess(message: string, opts?: { center?: boolean }): number {
+  return push({ type: 'success', message, center: opts?.center }, opts?.center ? 3500 : 4000)
 }
 
 export function toastError(message: string): number {
@@ -54,10 +58,11 @@ export interface ConfirmToastOptions {
   message?: string
   confirmLabel?: string
   cancelLabel?: string
+  tone?: 'danger' | 'primary'
   onConfirm: () => void | Promise<void>
 }
 
-/** Konfirmasi aksi (mis. hapus) memakai toast dengan tombol, bukan `window.confirm`. */
+/** Konfirmasi aksi (mis. hapus / keluar) memakai pop-up tengah, bukan `window.confirm`. */
 export function toastConfirm(options: ConfirmToastOptions): number {
   return push(
     {
@@ -66,6 +71,7 @@ export function toastConfirm(options: ConfirmToastOptions): number {
       message: options.message ?? '',
       confirmLabel: options.confirmLabel ?? 'Ya, hapus',
       cancelLabel: options.cancelLabel ?? 'Batal',
+      tone: options.tone ?? 'danger',
       onConfirm: options.onConfirm,
     },
     0,

@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { errorMessage } from '@/lib/ui'
-import { toastError } from '@/lib/toast'
+import { toastError, toastSuccess } from '@/lib/toast'
 import { formatDateId, wibToday } from '@/lib/domain/dates'
 
 const auth = useAuthStore()
@@ -16,6 +16,7 @@ const password = ref('')
 async function submit() {
   try {
     await auth.signIn(email.value, password.value)
+    toastSuccess(`Selamat datang, ${auth.profile?.name ?? 'pengguna'}.`, { center: true })
     await router.push('/')
   } catch (e) {
     toastError(errorMessage(e))
@@ -29,8 +30,14 @@ async function submit() {
     <section
       class="flex flex-col justify-between border-b border-ink px-6 py-8 sm:px-10 lg:col-span-7 lg:border-b-0 lg:border-r lg:px-14 lg:py-12"
     >
-      <div class="flex items-center gap-2.5">
-        <span class="mark text-navy" aria-hidden="true"></span>
+      <div class="flex items-center gap-3">
+        <img
+          src="/logo-bem.png"
+          alt="Logo BEM"
+          width="40"
+          height="40"
+          class="h-10 w-10 shrink-0 object-cover mix-blend-multiply"
+        />
         <span class="eyebrow">BEM · Departemen Media dan Informasi</span>
       </div>
 

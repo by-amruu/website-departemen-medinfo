@@ -35,7 +35,8 @@ Tidak ada integrasi WhatsApp (Fonnte), cron, impor CSV, atau kelola akun lewat U
 
 - **Prinsip:** grid asimetris, tipografi sebagai hierarki, hairline sebagai pemisah, tanpa kartu membulat/bayangan. Kanvas kertas (`#F5F4F0`), tinta (`#141414`), satu aksen **biru dongker BEM** (`#1B365D`), dan merah (`#C62828`) hanya untuk hal fungsional (H-0/terlambat, error, tombol hapus).
 - **Tipografi:** *Inter* untuk judul & isi, *IBM Plex Mono* untuk tanggal, angka, kode status, dan label metadata (dimuat via Google Fonts di `index.html`). Token warna/font/komponen ada di `src/style.css` (`@theme` + kelas `.input`, `.btn*`, `.data-table`, `.ledger`, `.eyebrow`, `.mark`, `.link`).
-- **Navigasi:** rail kiri tetap di desktop (masthead `MEDINFO` + menu berindeks, aktif ditandai garis & warna dongker, profil + tombol Keluar di kaki rail); di mobile menjadi header dengan nav horizontal yang bisa digeser.
+- **Logo:** `public/logo-bem.png` — hasil crop 1:1 (760×760) dari `logo-bem-ori.png` (emblem saja, tanpa teks), dipakai di masthead rail, header mobile, halaman login, dan favicon; latar putihnya menyatu dengan kertas lewat `mix-blend-multiply`.
+- **Navigasi:** rail kiri tetap di desktop (masthead `MEDINFO` + menu berindeks, aktif ditandai garis & warna dongker, profil + tombol Keluar di kaki rail); di mobile menjadi header dengan nav horizontal yang bisa digeser. Tombol Keluar meminta konfirmasi lewat pop-up tengah.
 - **Komponen khas:** halaman login split editorial; Dashboard dengan strip metrik angka besar + grid 7/5 + lonceng notifikasi bersudut tajam; halaman Ulang Tahun berupa daftar indeks `ke-N` dengan numeral besar; semua tabel memakai `.data-table` (garis atas tinta, baris hairline); status memakai kotak penanda kecil (`.mark`), bukan pill warna-warni.
 - **Referensi:** Josef Müller-Brockmann (*Grid Systems in Graphic Design*), Emil Ruder (*Typography*), Armin Hofmann; eksplorasi web di swissted.com, swissdesignawards.com, swisstypefaces.com.
 
@@ -147,7 +148,9 @@ npm run build
 
 ### Toast (semua feedback aksi)
 - Semua aksi tambah/simpan/hapus/selesai/login memberi feedback lewat toast (`src/components/ToastHost.vue`), bukan `alert`/`confirm` browser.
-- Aksi hapus memunculkan **pop-up konfirmasi di tengah layar** (kertas, garis tinta, aksen dongker, tombol merah "Ya, hapus" dan tombol "Batal"); respon sukses/gagal/info muncul di **pojok kanan bawah** sebagai toast bergaris kiri dongker/merah dan hilang otomatis.
+- Aksi hapus dan **logout** memunculkan **pop-up konfirmasi di tengah layar** (kertas, garis tinta; hapus memakai aksen merah dengan tombol "Ya, hapus", logout memakai aksen dongker dengan tombol "Ya, keluar"); keduanya punya tombol "Batal".
+- **Berhasil login** menampilkan pop-up sukses di tengah layar ("Selamat datang, …") yang bisa ditutup dengan tombol "Oke" atau hilang otomatis.
+- Respon aksi lain (sukses/gagal/info) muncul di **pojok kanan bawah** sebagai toast bergaris kiri dongker/merah dan hilang otomatis.
 
 ## Deploy (GitHub + Vercel)
 

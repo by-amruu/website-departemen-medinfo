@@ -1,9 +1,76 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { dismissToast, runToastConfirm, toasts } from '@/lib/toast'
+import { dismissToast, runToastConfirm, toasts, type ToastItem } from '@/lib/toast'
 
-const confirmToasts = computed(() => toasts.filter((t) => t.type === 'confirm'))
-const responseToasts = computed(() => toasts.filter((t) => t.type !== 'confirm'))
+const centerToasts = computed(() => toasts.filter((t) => t.type === 'confirm' || t.center))
+const responseToasts = computed(() => toasts.filter((t) => t.type !== 'confirm' && !t.center))
+
+interface CenterTone {
+  top: string
+  iconBg: string
+  icon: string
+  eyebrow: string
+  confirmBtn: string
+}
+
+function centerTone(t: ToastItem): CenterTone {
+  if (t.type === 'confirm') {
+    if (t.tone === 'primary') {
+      return {
+        top: 'border-t-navy',
+        iconBg: 'bg-navy text-white',
+        icon: '→',
+        eyebrow: 'eyebrow eyebrow-navy',
+        confirmBtn: 'btn-primary',
+      }
+    }
+    return {
+      top: 'border-t-alert',
+      iconBg: 'bg-alert text-white',
+      icon: '!',
+      eyebrow: 'eyebrow',
+      confirmBtn: 'btn-danger-solid',
+    }
+  }
+  if (t.type === 'error') {
+    return {
+      top: 'border-t-alert',
+      iconBg: 'bg-alert text-white',
+      icon: '!',
+      eyebrow: 'eyebrow eyebrow-alert',
+      confirmBtn: '',
+    }
+  }
+  if (t.type === 'success') {
+    return {
+      top: 'border-t-navy',
+      iconBg: 'bg-navy text-white',
+      icon: '✓',
+      eyebrow: 'eyebrow eyebrow-navy',
+      confirmBtn: '',
+    }
+  }
+  return {
+    top: 'border-t-ink',
+    iconBg: 'bg-ink text-white',
+    icon: 'i',
+    eyebrow: 'eyebrow',
+    confirmBtn: '',
+  }
+}
+
+function centerEyebrow(t: ToastItem): string {
+  if (t.type === 'confirm') return 'Konfirmasi'
+  if (t.type === 'success') return 'Berhasil'
+  if (t.type === 'error') return 'Gagal'
+  return 'Informasi'
+}
+
+function dismissTransientCenter() {
+  for (const t of centerToasts.value) {
+    if (t.type !== 'confirm') dismissToast(t.id)
+  }
+}
 
 function responseTone(type: string) {
   if (type === 'error') {
@@ -17,51 +84,78 @@ function responseTone(type: string) {
 </script>
 
 <template>
-  <!-- Pop-up konfirmasi di tengah layar -->
+  <!-- Pop-up tengah layar: konfirmasi aksi & respon terpusat (mis. berhasil masuk) -->
   <div
-    v-if="confirmToasts.length > 0"
+    v-if="centerToasts.length > 0"
     class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-4"
+    @click.self="dismissTransientCenter"
   >
     <div class="w-full max-w-md space-y-3">
       <div
-        v-for="t in confirmToasts"
+        v-for="t in centerToasts"
         :key="t.id"
-        class="toast-pop border border-ink border-t-[5px] border-t-navy bg-paper p-6"
-        role="alertdialog"
-        aria-modal="true"
-        :aria-label="t.title ?? 'Konfirmasi'"
+        class="toast-pop border border-ink border-t-[5px] bg-paper p-6"
+        :class="centerTone(t).top"
+        :role="t.type === 'confirm' ? 'alertdialog' : 'status'"
+        :aria-modal="t.type === 'confirm' ? 'true' : undefined"
+        :aria-label="t.title ?? centerEyebrow(t)"
       >
-        <div class="flex items-start gap-4">
-          <span
-            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center bg-alert text-sm font-semibold text-white"
-            aria-hidden="true"
-          >
-            !
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="eyebrow">Konfirmasi</p>
-            <h2 class="mt-1 text-xl font-semibold leading-tight tracking-tight text-ink">{{ t.title }}</h2>
-            <p v-if="t.message" class="mt-2 text-sm leading-relaxed text-ink-soft">{{ t.message }}</p>
+        <!-- Konfirmasi (hapus / keluar) -->
+        <template v-if="t.type === 'confirm'">
+          <div class="flex items-start gap-4">
+            <span
+              class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center font-mono text-sm font-semibold"
+              :class="centerTone(t).iconBg"
+              aria-hidden="true"
+            >
+              {{ centerTone(t).icon }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="eyebrow">Konfirmasi</p>
+              <h2 class="mt-1 text-xl font-semibold leading-tight tracking-tight text-ink">{{ t.title }}</h2>
+              <p v-if="t.message" class="mt-2 text-sm leading-relaxed text-ink-soft">{{ t.message }}</p>
+            </div>
           </div>
-        </div>
-        <div class="mt-6 flex gap-2">
-          <button
-            type="button"
-            class="btn btn-quiet flex-1"
-            :disabled="t.busy"
-            @click="dismissToast(t.id)"
-          >
-            {{ t.cancelLabel ?? 'Batal' }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-danger-solid flex-1"
-            :disabled="t.busy"
-            @click="runToastConfirm(t)"
-          >
-            {{ t.busy ? 'Memproses...' : (t.confirmLabel ?? 'Ya, hapus') }}
-          </button>
-        </div>
+          <div class="mt-6 flex gap-2">
+            <button
+              type="button"
+              class="btn btn-quiet flex-1"
+              :disabled="t.busy"
+              @click="dismissToast(t.id)"
+            >
+              {{ t.cancelLabel ?? 'Batal' }}
+            </button>
+            <button
+              type="button"
+              class="btn flex-1"
+              :class="centerTone(t).confirmBtn"
+              :disabled="t.busy"
+              @click="runToastConfirm(t)"
+            >
+              {{ t.busy ? 'Memproses...' : (t.confirmLabel ?? 'Ya, hapus') }}
+            </button>
+          </div>
+        </template>
+
+        <!-- Respon terpusat -->
+        <template v-else>
+          <div class="flex items-start gap-4">
+            <span
+              class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center font-mono text-sm font-semibold"
+              :class="centerTone(t).iconBg"
+              aria-hidden="true"
+            >
+              {{ centerTone(t).icon }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <p :class="centerTone(t).eyebrow">{{ centerEyebrow(t) }}</p>
+              <p class="mt-1 text-xl font-semibold leading-snug tracking-tight text-ink">{{ t.message }}</p>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end">
+            <button type="button" class="btn btn-primary" @click="dismissToast(t.id)">Oke</button>
+          </div>
+        </template>
       </div>
     </div>
   </div>

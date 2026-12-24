@@ -2,8 +2,7 @@
 import { onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { errorMessage } from '@/lib/ui'
-import { toastError } from '@/lib/toast'
+import { toastConfirm } from '@/lib/toast'
 import ToastHost from '@/components/ToastHost.vue'
 
 const auth = useAuthStore()
@@ -51,13 +50,18 @@ function isNavActive(to: string): boolean {
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-async function logout() {
-  try {
-    await auth.signOut()
-    await router.push('/login')
-  } catch (e) {
-    toastError(errorMessage(e))
-  }
+function logout() {
+  toastConfirm({
+    title: 'Keluar dari akun?',
+    message: 'Anda perlu masuk lagi untuk mengakses Dashboard dan data Medinfo.',
+    confirmLabel: 'Ya, keluar',
+    cancelLabel: 'Batal',
+    tone: 'primary',
+    onConfirm: async () => {
+      await auth.signOut()
+      await router.push('/login')
+    },
+  })
 }
 </script>
 
@@ -69,9 +73,18 @@ async function logout() {
       class="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-ink lg:bg-paper lg:px-7 lg:py-8"
     >
       <RouterLink to="/" class="block w-fit">
-        <span class="block text-[1.65rem] font-bold leading-none tracking-[-0.045em]">MEDINFO</span>
-        <span class="mt-2.5 block h-[3px] w-8 bg-navy"></span>
-        <span class="eyebrow mt-3 block">Media &amp; Informasi</span>
+        <span class="flex items-center gap-3">
+          <img
+            src="/logo-bem.png"
+            alt="Logo BEM"
+            width="44"
+            height="44"
+            class="h-11 w-11 shrink-0 object-cover mix-blend-multiply"
+          />
+          <span class="text-[1.5rem] font-bold leading-none tracking-[-0.045em]">MEDINFO</span>
+        </span>
+        <span class="mt-3 block h-[3px] w-8 bg-navy"></span>
+        <span class="eyebrow mt-2 block">Media &amp; Informasi</span>
       </RouterLink>
 
       <nav v-if="auth.profile" class="mt-10 flex flex-col" aria-label="Navigasi utama">
@@ -113,8 +126,14 @@ async function logout() {
       <header class="sticky top-0 z-20 border-b border-ink bg-paper lg:hidden">
         <div class="flex items-center justify-between gap-3 px-5 pt-4">
           <RouterLink to="/" class="flex items-center gap-2">
+            <img
+              src="/logo-bem.png"
+              alt="Logo BEM"
+              width="32"
+              height="32"
+              class="h-8 w-8 shrink-0 object-cover mix-blend-multiply"
+            />
             <span class="text-lg font-bold leading-none tracking-[-0.04em]">MEDINFO</span>
-            <span class="h-1.5 w-1.5 bg-navy"></span>
           </RouterLink>
           <div v-if="auth.profile" class="flex items-center gap-3 text-xs">
             <RouterLink to="/profil" class="max-w-36 truncate font-medium hover:text-navy">
