@@ -4,13 +4,15 @@ import gsap from 'gsap'
 import { useAuthStore } from '@/stores/auth'
 import { listProjects, listTasks } from '@/lib/services/projects'
 import { listBemMembers } from '@/lib/services/bemMembers'
+import { listImportantDays } from '@/lib/services/importantDays'
 import { formatDateId, formatDayMonthId, wibToday } from '@/lib/domain/dates'
 import { upcomingBemBirthdays } from '@/lib/domain/bemBirthdays'
+import { upcomingImportantDays as sortUpcomingImportantDays } from '@/lib/domain/importantDays'
 import { buildDashboardNotifications } from '@/lib/domain/dashboardNotifications'
-import { PROJECT_TYPE_LABEL } from '@/lib/labels'
+import { DAY_CATEGORY_LABEL, PROJECT_TYPE_LABEL } from '@/lib/labels'
 import { errorMessage } from '@/lib/ui'
 import { prefersReducedMotion, useAppearOnReady } from '@/lib/motion'
-import type { Project, ProjectTask, BemMember } from '@/lib/types'
+import type { Project, ProjectTask, BemMember, ImportantDay } from '@/lib/types'
 
 const auth = useAuthStore()
 const today = wibToday()
@@ -25,6 +27,7 @@ const badgeRef = ref<HTMLElement | null>(null)
 const projects = ref<Project[]>([])
 const tasks = ref<ProjectTask[]>([])
 const members = ref<BemMember[]>([])
+const importantDays = ref<ImportantDay[]>([])
 
 const activeStatuses = ['PERENCANAAN', 'BERJALAN', 'REVIEW', 'DITUNDA']
 const activeProjects = computed(() => projects.value.filter((p) => activeStatuses.includes(p.status)))
@@ -35,6 +38,8 @@ const upcomingDeadlines = computed(() =>
     .slice(0, 5),
 )
 const upcomingBirthdays = computed(() => upcomingBemBirthdays(members.value, today, 30))
+// Hari besar diurutkan dari yang paling dekat (H-0 lebih dulu), ambil 6 terdekat.
+const upcomingImportantDays = computed(() => sortUpcomingImportantDays(importantDays.value, today).slice(0, 6))
 const notifications = computed(() =>
   buildDashboardNotifications({
     today,
@@ -150,10 +155,16 @@ async function load() {
   loading.value = true
   loadError.value = ''
   try {
-    const [p, t, m] = await Promise.all([listProjects(), listTasks(), listBemMembers()])
+    const [p, t, m, d] = await Promise.all([
+      listProjects(),
+      listTasks(),
+      listBemMembers(),
+      listImportantDays(),
+    ])
     projects.value = p
     tasks.value = t
     members.value = m
+    importantDays.value = d
   } catch (e) {
     loadError.value = errorMessage(e)
   } finally {
@@ -316,6 +327,43 @@ onBeforeUnmount(() => {
             >
               {{ b.days_until === 0 ? 'Hari ini' : `${b.days_until} hari` }}
             </span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Tenggat hari besar -->
+      <section data-appear class="ledger pt-4 lg:col-span-12">
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <p class="eyebrow">Urut dari yang terdekat</p>
+            <h2 class="section-title mt-1">Tenggat hari besar terdekat</h2>
+          </div>
+          <RouterLink to="/kalender" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">
+            Semua hari besar
+          </RouterLink>
+        </div>
+        <p v-if="upcomingImportantDays.length === 0" class="mt-4 text-sm text-muted">
+          Belum ada hari besar yang tercatat.
+        </p>
+        <ul v-else class="mt-4 grid gap-x-10 sm:grid-cols-2">
+          <li
+            v-for="d in upcomingImportantDays"
+            :key="d.day.id"
+            data-row
+            class="flex items-baseline gap-3 border-b border-rule py-3"
+          >
+            <span
+              class="num w-20 shrink-0 text-[11px] font-medium"
+              :class="d.days_until === 0 ? 'text-alert' : 'text-navy'"
+            >
+              {{ d.days_until === 0 ? 'H-0 · Hari ini' : `H-${d.days_until}` }}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-sm font-medium">{{ d.day.name }}</div>
+              <div class="num mt-0.5 text-[11px] text-muted">
+                {{ formatDateId(d.next_date) }} · {{ DAY_CATEGORY_LABEL[d.day.category] }}
+              </div>
+            </div>
           </li>
         </ul>
       </section>

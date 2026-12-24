@@ -5,7 +5,7 @@ Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
 - daftar hari besar nasional/internasional (tambah/hapus),
 - katalog anggota BEM untuk ulang tahun & desain ucapan (nama lengkap, tanggal + bulan lahir, jabatan),
 - arsip tautan dokumentasi Google Drive,
-- notifikasi pengingat di Dashboard (deadline proker, deadline tugas, ulang tahun anggota BEM).
+- notifikasi pengingat di Dashboard (deadline proker, deadline tugas, ulang tahun anggota BEM) + daftar tenggat hari besar terdekat (urut H-0, H-1, …).
 
 **Repo:** https://github.com/by-amruu/website-departemen-medinfo
 **Database:** memakai project Supabase yang sama dengan project portofolio. Semua objek database diberi prefix `medinfo_` (tabel, fungsi, trigger, index, policy) agar tidak bentrok.
@@ -70,6 +70,7 @@ src/
     domain/                 # logika murni + unit test (tanpa Supabase)
       dates.ts              # utilitas tanggal WIB, tanggal+bulan lahir (29 Feb), nextBirthday
       bemBirthdays.ts       # urutan otomatis ulang tahun BEM berdasarkan kedekatan dari hari ini
+      importantDays.ts      # urutan hari besar berdasarkan kejadian terdekat (H-0 paling urgen)
       dashboardNotifications.ts # notifikasi Dashboard (H-3/H-1/H-0, H-1/H-0 ultah)
       permissions.ts        # matriks izin (Presma/Wapresma/Kadep = admin)
       workflow.ts           # transisi status proker/tugas/konten
@@ -139,7 +140,8 @@ npm run build
 
 ### Proker & Tugas
 - **Penanggung jawab (PIC) proker** dan **penanggung jawab tugas** diketik manual sebagai nama orang (tidak butuh akun login). Data lama otomatis dipindahkan dari nama profil lewat migrasi `0004`.
-- Halaman **Dashboard** menampilkan kartu proker aktif, deadline proker terdekat, ulang tahun terdekat, notifikasi hari ini, dan ikon lonceng notifikasi. Blok tugas di Dashboard dihapus; pengelolaan tugas tetap ada di detail proker.
+- Halaman **Dashboard** menampilkan strip metrik, deadline proker terdekat, ulang tahun terdekat, **tenggat hari besar terdekat**, notifikasi hari ini, dan ikon lonceng notifikasi. Blok tugas di Dashboard dihapus; pengelolaan tugas tetap ada di detail proker.
+- **Tenggat hari besar terdekat** di Dashboard mengurutkan seluruh hari besar dari kejadian paling dekat (H-0 paling urgen, lalu H-1, H-2, …; 29 Feb jatuh 28 Feb di tahun non-kabisat) dan mengambil 6 terdekat. Tanggal yang sama diurutkan nama A–Z; H-0 ditandai warna alert.
 
 ### Anggota BEM (data ulang tahun & desain ucapan)
 - Halaman **Anggota BEM** (menu admin) dipakai input manual satu per satu: **nama lengkap**, **tanggal** (1–31, 29 Feb didukung), **bulan**, dan **jabatan** (wajib dipilih): `Presiden Mahasiswa`, `Wakil Presiden Mahasiswa`, `Kepala Departemen`, `Bendahara Kabinet`, `Sekretaris Kabinet`, `Menteri Dalam Negeri`, `Menteri Luar Negeri`, `Menteri UKM`. Tidak ada email, kata sandi, nomor WA, maupun tahun lahir. Data lama tanpa jabatan (dari opsi "Anggota BEM" yang dihapus) ditampilkan "Jabatan belum diisi" dan bisa dipilih ulang saat edit.
@@ -148,6 +150,7 @@ npm run build
 
 ### Hari Besar
 - Halaman **Hari Besar** berisi daftar hari besar terurut tanggal, tombol tambah yang membuka **pop-up formulir**, dan tombol hapus (khusus admin). Tabel & service `medinfo_content_assignments` tetap disimpan untuk pengembangan berikutnya (tidak memicu notifikasi).
+- **Tenggat hari besar terdekat** ditampilkan di halaman **Dashboard** (lihat bagian Proker & Tugas), diurutkan berdasarkan kejadian terdekat (H-0, H-1, …).
 
 ### Formulir Pop-up (tambah data tanpa memenuhi halaman)
 - Penambahan **proker**, **hari besar**, **anggota BEM** (data ulang tahun), dan **tautan dokumentasi** dilakukan lewat pop-up di tengah layar (`src/components/AppDialog.vue`) dengan latar gelap, gaya sama seperti konfirmasi toast: kertas, garis tinta, aksen atas biru dongker, tombol Batal/Simpan. Halaman jadi bersih dan informasi utama tetap terlihat.
