@@ -1,11 +1,13 @@
 # Website Departemen Media dan Informasi
 
-Aplikasi internal Departemen Media dan Informasi (Medinfo) BEM untuk:
-- tracking program kerja (proker BEM & Medinfo) beserta tugas dan progres,
-- daftar hari besar nasional/internasional (tambah/hapus),
-- katalog anggota BEM untuk ulang tahun & desain ucapan (nama lengkap, tanggal + bulan lahir, jabatan),
-- arsip tautan dokumentasi Google Drive,
-- notifikasi pengingat di Dashboard (deadline proker, deadline tugas, ulang tahun anggota BEM) + daftar tenggat hari besar terdekat (urut H-0, H-1, …).
+Website internal Departemen Media dan Informasi (Medinfo) BEM Kebumen, kanggo nyimpen lan ngurus catetan pengurus nang siji panggon:
+- proker BEM & Medinfo, tugase, lan ngendi progrese tekan,
+- hari besar nasional/internasional (bisa ditambah/dihapus),
+- data kanca-kanca BEM kanggo ngelingna ultah lan nyiapna desain ucapan (jeneng lengkap, tanggal + wulan lahir, jabatan),
+- tautan dokumentasi Google Drive,
+- pengingat nang Dashboard (tenggate proker/tugas, ultah anggota BEM) + hari besar sing paling cedhak (urut H-0, H-1, …).
+
+Bahasa nang website-e sengaja ditulis santai kaya wong ngobrol bae, ana sentuhan ngapak Kebumen-e secuil — ben ora kaku, tapi tetep gampang dingerteni.
 
 **Repo:** https://github.com/by-amruu/website-departemen-medinfo
 **Database:** memakai project Supabase yang sama dengan project portofolio. Semua objek database diberi prefix `medinfo_` (tabel, fungsi, trigger, index, policy) agar tidak bentrok.

@@ -74,7 +74,7 @@ export function buildDashboardNotifications(source: NotificationSource): Dashboa
     items.push({
       key: `PROJECT_DEADLINE|${project.id}|${project.end_date}|${days}`,
       type: 'PROJECT_DEADLINE',
-      title: `Deadline proker "${project.title}"`,
+      title: `Proker "${project.title}" tenggate wis cedhak`,
       due_date: project.end_date,
       days_before: days,
       href: `/proker/${project.id}`,
@@ -104,7 +104,7 @@ export function buildDashboardNotifications(source: NotificationSource): Dashboa
       items.push({
         key: `BIRTHDAY|${member.id}|${next_date}|${days_until}`,
         type: 'BIRTHDAY',
-        title: `Ulang tahun ${member.full_name} (${formatDayMonthId(member.birth_month, member.birth_day)}) — siapkan desain ucapan`,
+        title: `Ultah ${member.full_name} (${formatDayMonthId(member.birth_month, member.birth_day)}) — aja lali desain ucapane ya`,
         due_date: next_date,
         days_before: days_until,
         href: '/ulang-tahun',

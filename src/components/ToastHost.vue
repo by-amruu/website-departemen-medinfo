@@ -60,9 +60,9 @@ function centerTone(t: ToastItem): CenterTone {
 }
 
 function centerEyebrow(t: ToastItem): string {
-  if (t.type === 'confirm') return 'Konfirmasi'
-  if (t.type === 'success') return 'Berhasil'
-  if (t.type === 'error') return 'Gagal'
+  if (t.type === 'confirm') return 'Takon disit'
+  if (t.type === 'success') return 'Uwis'
+  if (t.type === 'error') return 'Ana sing salah'
   return 'Informasi'
 }
 
@@ -132,7 +132,7 @@ function responseTone(type: string) {
               :disabled="t.busy"
               @click="runToastConfirm(t)"
             >
-              {{ t.busy ? 'Memproses...' : (t.confirmLabel ?? 'Ya, hapus') }}
+              {{ t.busy ? 'Lagi diproses...' : (t.confirmLabel ?? 'Ya, hapus baen') }}
             </button>
           </div>
         </template>
@@ -153,7 +153,7 @@ function responseTone(type: string) {
             </div>
           </div>
           <div class="mt-6 flex justify-end">
-            <button type="button" class="btn btn-primary" @click="dismissToast(t.id)">Oke</button>
+            <button type="button" class="btn btn-primary" @click="dismissToast(t.id)">Siap</button>
           </div>
         </template>
       </div>

@@ -9,7 +9,7 @@ const auth = useAuthStore()
   <div class="max-w-2xl space-y-8">
     <div data-reveal>
       <p class="eyebrow">Akun</p>
-      <h1 class="page-title mt-2">Profil Saya</h1>
+      <h1 class="page-title mt-2">Profilku</h1>
     </div>
 
     <section v-if="auth.profile" data-reveal class="ledger pt-4">
@@ -23,14 +23,14 @@ const auth = useAuthStore()
           <dd class="break-all">{{ auth.profile.email }}</dd>
         </div>
         <div class="grid grid-cols-[7.5rem_1fr] gap-4 py-3">
-          <dt class="eyebrow pt-0.5">Role</dt>
+          <dt class="eyebrow pt-0.5">Peran</dt>
           <dd>{{ ROLE_LABEL[auth.profile.role] }}</dd>
         </div>
       </dl>
 
       <p class="mt-5 max-w-md text-xs leading-relaxed text-muted">
-        Data anggota BEM untuk ulang tahun diinput di halaman
-        <RouterLink to="/anggota" class="link">Anggota BEM</RouterLink>.
+        Catetan cilik: data ultah kanca-kanca BEM diinpute ning halaman
+        <RouterLink to="/anggota" class="link">Anggota BEM</RouterLink>, dudu nang kene.
       </p>
     </section>
   </div>

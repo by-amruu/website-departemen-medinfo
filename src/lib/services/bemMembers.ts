@@ -16,13 +16,13 @@ export interface BemMemberInput {
 
 function validateInput(input: BemMemberInput): BemMemberInput {
   const full_name = input.full_name.trim()
-  if (!full_name) throw new Error('Nama lengkap wajib diisi.')
+  if (!full_name) throw new Error('Jenenge durung diisi lho.')
   const birth_month = Number(input.birth_month)
   const birth_day = Number(input.birth_day)
   if (!isValidBirthdayMonthDay(birth_month, birth_day)) {
-    throw new Error('Tanggal dan bulan lahir tidak valid.')
+    throw new Error('Tanggal lan wulan lahire ora pas, coba dicek maning ya.')
   }
-  if (!input.position) throw new Error('Jabatan wajib dipilih.')
+  if (!input.position) throw new Error('Jabatan-e durung dipilih.')
   return { full_name, birth_month, birth_day, position: input.position }
 }
 
@@ -54,14 +54,14 @@ export async function updateBemMember(id: string, patch: BemMemberPatch): Promis
   const clean: Record<string, unknown> = {}
   if (patch.full_name !== undefined) {
     const full_name = patch.full_name.trim()
-    if (!full_name) throw new Error('Nama lengkap wajib diisi.')
+    if (!full_name) throw new Error('Jenenge durung diisi lho.')
     clean.full_name = full_name
   }
   if (patch.birth_month !== undefined || patch.birth_day !== undefined) {
     const birth_month = Number(patch.birth_month)
     const birth_day = Number(patch.birth_day)
     if (!isValidBirthdayMonthDay(birth_month, birth_day)) {
-      throw new Error('Tanggal dan bulan lahir tidak valid.')
+      throw new Error('Tanggal lan wulan lahire ora pas, coba dicek maning ya.')
     }
     clean.birth_month = birth_month
     clean.birth_day = birth_day

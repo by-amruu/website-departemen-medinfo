@@ -39,7 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
       if (p && !p.is_active) {
         await supabase.auth.signOut()
         profile.value = null
-        throw new Error('Akun Anda nonaktif. Hubungi Presma/Kadep.')
+        throw new Error('Akun sampeyan lagi ora aktif. Jaluk tulung maring Presma/Kadep ya.')
       }
       profile.value = p
     } finally {
@@ -59,11 +59,11 @@ export const useAuthStore = defineStore('auth', () => {
       const p = await fetchProfile(data.user.id)
       if (!p) {
         await supabase.auth.signOut()
-        throw new Error('Profil pengguna tidak ditemukan. Hubungi Presma/Kadep.')
+        throw new Error('Profil sampeyan ora ketemu. Jaluk tulung maring Presma/Kadep ya.')
       }
       if (!p.is_active) {
         await supabase.auth.signOut()
-        throw new Error('Akun Anda nonaktif. Hubungi Presma/Kadep.')
+        throw new Error('Akun sampeyan lagi ora aktif. Jaluk tulung maring Presma/Kadep ya.')
       }
       profile.value = p
     } finally {
@@ -98,8 +98,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function translateAuthError(msg: string): string {
-    if (/invalid login credentials/i.test(msg)) return 'Email atau kata sandi salah.'
-    if (/email not confirmed/i.test(msg)) return 'Email belum dikonfirmasi.'
+    if (/invalid login credentials/i.test(msg)) return 'Email utawa kata sandine salah.'
+    if (/email not confirmed/i.test(msg)) return 'Email-e urung dikonfirmasi lho.'
     return msg
   }
 

@@ -55,7 +55,7 @@ describe('buildDashboardNotifications', () => {
   it('menyertakan tautan modul dan label H-', () => {
     const items = buildDashboardNotifications(base)
     const p1 = items.find((i) => i.key.startsWith('PROJECT_DEADLINE|p1'))!
-    expect(p1).toMatchObject({ days_before: 3, href: '/proker/p1', title: 'Deadline proker "Video Profil"' })
+    expect(p1).toMatchObject({ days_before: 3, href: '/proker/p1', title: 'Proker "Video Profil" tenggate wis cedhak' })
     const t1 = items.find((i) => i.key.startsWith('TASK_DEADLINE|t1'))!
     expect(t1).toMatchObject({ days_before: 0, href: '/proker/p1' })
     const b1 = items.find((i) => i.key.startsWith('BIRTHDAY|m1'))!

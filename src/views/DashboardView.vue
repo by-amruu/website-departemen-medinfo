@@ -186,9 +186,12 @@ onBeforeUnmount(() => {
     <!-- Kepala halaman -->
     <div data-reveal class="flex items-start justify-between gap-6">
       <div>
-        <p class="eyebrow">Dasbor · {{ formatDateId(today) }} WIB</p>
+        <p class="eyebrow">Dina kiye · {{ formatDateId(today) }} WIB</p>
         <h1 class="page-title mt-2">Dashboard</h1>
-        <p class="lede mt-2">Halo {{ auth.profile?.name }}. Ringkasan proker, tenggat, dan ulang tahun BEM hari ini.</p>
+        <p class="lede mt-2">
+          Halo {{ auth.profile?.name }}, iki kabar dina kiye — proker sing lagi jalan, tenggate, ultah
+          kanca BEM, karo hari besar sing arep teka.
+        </p>
       </div>
 
       <!-- Lonceng notifikasi -->
@@ -198,7 +201,7 @@ onBeforeUnmount(() => {
           type="button"
           class="relative flex h-11 w-11 items-center justify-center border border-ink bg-paper text-ink transition-colors hover:bg-navy hover:text-white"
           :aria-expanded="showNotif"
-          aria-label="Buka notifikasi hari ini"
+          aria-label="Buka pengingat dina kiye"
           @click="showNotif = !showNotif"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
@@ -217,7 +220,7 @@ onBeforeUnmount(() => {
           </span>
         </button>
         <span class="num mt-1.5 whitespace-nowrap text-[10px]" :class="notifications.length > 0 ? 'text-ink' : 'text-muted'">
-          {{ notifications.length }} notifikasi
+          {{ notifications.length }} pengingat
         </span>
 
         <div v-if="showNotif" class="fixed inset-0 z-20" aria-hidden="true" @click="showNotif = false" />
@@ -226,20 +229,20 @@ onBeforeUnmount(() => {
             v-if="showNotif"
             class="absolute right-0 top-full z-30 mt-3 w-80 max-w-[calc(100vw-2.5rem)] border border-ink bg-paper text-left"
             role="dialog"
-            aria-label="Notifikasi hari ini"
+            aria-label="Pengingat dina kiye"
           >
             <div class="flex items-center justify-between border-b border-rule px-4 py-3">
-              <h2 class="eyebrow">Notifikasi hari ini</h2>
+              <h2 class="eyebrow">Pengingat dina kiye</h2>
               <button type="button" class="eyebrow hover:text-ink" @click="showNotif = false">Tutup</button>
             </div>
             <p v-if="notifications.length === 0" data-popover-item class="px-4 py-4 text-sm text-muted">
-              Tidak ada notifikasi untuk hari ini.
+              Dina kiye aman, ora ana pengingat.
             </p>
             <ul v-else class="max-h-96 divide-y divide-rule overflow-y-auto">
               <li v-for="n in notifications" :key="n.key" data-popover-item>
                 <RouterLink :to="n.href" class="block px-4 py-3 transition-colors hover:bg-white" @click="showNotif = false">
                   <span class="num text-[11px] font-medium" :class="n.days_before === 0 ? 'text-alert' : 'text-navy'">
-                    {{ n.days_before === 0 ? 'Hari ini' : `H-${n.days_before}` }}
+                    {{ n.days_before === 0 ? 'Dina kiye' : `H-${n.days_before}` }}
                   </span>
                   <span class="mt-0.5 block text-sm leading-snug text-ink">{{ n.title }}</span>
                   <span class="num mt-1 block text-[11px] text-muted">{{ formatDateId(n.due_date) }}</span>
@@ -257,31 +260,31 @@ onBeforeUnmount(() => {
     <div data-reveal class="grid border-y border-ink sm:grid-cols-3">
       <div class="flex items-baseline gap-4 border-b border-rule py-4 sm:block sm:border-b-0 sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
         <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.projects }}</span>
-        <span class="eyebrow sm:mt-2 sm:block">Proker aktif</span>
+        <span class="eyebrow sm:mt-2 sm:block">Proker sing lagi jalan</span>
       </div>
       <div class="flex items-baseline gap-4 border-b border-rule py-4 sm:block sm:border-b-0 sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
         <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.birthdays }}</span>
-        <span class="eyebrow sm:mt-2 sm:block">Ulang tahun 30 hari</span>
+        <span class="eyebrow sm:mt-2 sm:block">Ultah 30 dina ngarep</span>
       </div>
       <div class="flex items-baseline gap-4 py-4 sm:block sm:border-l sm:border-rule sm:px-6 sm:py-5 sm:first:border-l-0 sm:first:pl-0 sm:last:pr-0">
         <span class="text-4xl font-semibold tracking-[-0.04em] tabular-nums sm:text-5xl">{{ display.notifs }}</span>
-        <span class="eyebrow sm:mt-2 sm:block">Notifikasi hari ini</span>
+        <span class="eyebrow sm:mt-2 sm:block">Pengingat dina kiye</span>
       </div>
     </div>
 
-    <p v-if="loading" class="eyebrow">Memuat data...</p>
+    <p v-if="loading" class="eyebrow">Sabar ya, lagi dimuat...</p>
 
     <div v-else class="grid gap-x-10 gap-y-10 lg:grid-cols-12">
       <!-- Deadline proker -->
       <section data-appear class="ledger pt-4 lg:col-span-7">
         <div class="flex items-baseline justify-between gap-4">
           <div>
-            <p class="eyebrow">Tenggat</p>
-            <h2 class="section-title mt-1">Deadline proker terdekat</h2>
+            <p class="eyebrow">Tenggate</p>
+            <h2 class="section-title mt-1">Proker sing tenggate paling cedhak</h2>
           </div>
-          <RouterLink to="/proker" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">Semua proker</RouterLink>
+          <RouterLink to="/proker" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">Deleng kabeh proker</RouterLink>
         </div>
-        <p v-if="upcomingDeadlines.length === 0" class="mt-4 text-sm text-muted">Belum ada deadline mendatang.</p>
+        <p v-if="upcomingDeadlines.length === 0" class="mt-4 text-sm text-muted">Durung ana proker sing tenggate cedhak.</p>
         <ul v-else class="mt-4">
           <li
             v-for="p in upcomingDeadlines"
@@ -301,13 +304,13 @@ onBeforeUnmount(() => {
       <section data-appear class="ledger pt-4 lg:col-span-5">
         <div class="flex items-baseline justify-between gap-4">
           <div>
-            <p class="eyebrow">30 hari ke depan</p>
-            <h2 class="section-title mt-1">Ulang tahun terdekat</h2>
+            <p class="eyebrow">30 dina ngarep</p>
+            <h2 class="section-title mt-1">Ultah sing paling cedhak</h2>
           </div>
-          <RouterLink to="/ulang-tahun" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">Semua</RouterLink>
+          <RouterLink to="/ulang-tahun" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">Deleng kabeh</RouterLink>
         </div>
         <p v-if="upcomingBirthdays.length === 0" class="mt-4 text-sm text-muted">
-          Tidak ada ulang tahun anggota BEM dalam 30 hari ke depan.
+          Nang 30 dina ngarep durung ana ultah kanca BEM.
         </p>
         <ul v-else class="mt-4">
           <li
@@ -325,7 +328,7 @@ onBeforeUnmount(() => {
               class="num shrink-0 text-[11px]"
               :class="b.days_until === 0 ? 'font-medium text-navy' : 'text-muted'"
             >
-              {{ b.days_until === 0 ? 'Hari ini' : `${b.days_until} hari` }}
+              {{ b.days_until === 0 ? 'Dina kiye' : `${b.days_until} dina` }}
             </span>
           </li>
         </ul>
@@ -335,15 +338,15 @@ onBeforeUnmount(() => {
       <section data-appear class="ledger pt-4 lg:col-span-12">
         <div class="flex items-baseline justify-between gap-4">
           <div>
-            <p class="eyebrow">Urut dari yang terdekat</p>
-            <h2 class="section-title mt-1">Tenggat hari besar terdekat</h2>
+            <p class="eyebrow">Sing paling cedhak disit</p>
+            <h2 class="section-title mt-1">Hari besar sing arep teka</h2>
           </div>
           <RouterLink to="/kalender" class="eyebrow whitespace-nowrap transition-colors hover:text-navy">
-            Semua hari besar
+            Deleng kabeh
           </RouterLink>
         </div>
         <p v-if="upcomingImportantDays.length === 0" class="mt-4 text-sm text-muted">
-          Belum ada hari besar yang tercatat.
+          Durung ana hari besar sing kecathet.
         </p>
         <ul v-else class="mt-4 grid gap-x-10 sm:grid-cols-2">
           <li
@@ -356,7 +359,7 @@ onBeforeUnmount(() => {
               class="num w-20 shrink-0 text-[11px] font-medium"
               :class="d.days_until === 0 ? 'text-alert' : 'text-navy'"
             >
-              {{ d.days_until === 0 ? 'H-0 · Hari ini' : `H-${d.days_until}` }}
+              {{ d.days_until === 0 ? 'H-0 · Dina kiye' : `H-${d.days_until}` }}
             </span>
             <div class="min-w-0 flex-1">
               <div class="truncate text-sm font-medium">{{ d.day.name }}</div>
@@ -373,12 +376,12 @@ onBeforeUnmount(() => {
         <div class="flex items-baseline justify-between gap-4">
           <div>
             <p class="eyebrow">H-3 · H-1 · H-0</p>
-            <h2 class="section-title mt-1">Notifikasi hari ini</h2>
+            <h2 class="section-title mt-1">Pengingat dina kiye</h2>
           </div>
-          <span class="num whitespace-nowrap text-[11px] text-muted">{{ notifications.length }} item</span>
+          <span class="num whitespace-nowrap text-[11px] text-muted">{{ notifications.length }} pengingat</span>
         </div>
         <p v-if="notifications.length === 0" class="mt-4 text-sm text-muted">
-          Tidak ada pengingat yang jatuh tempo hari ini.
+          Dina kiye durung ana sing kudu dielingna.
         </p>
         <ul v-else class="mt-4 grid gap-x-10 sm:grid-cols-2">
           <li
@@ -390,7 +393,7 @@ onBeforeUnmount(() => {
               class="num w-14 shrink-0 text-[11px] font-medium"
               :class="n.days_before === 0 ? 'text-alert' : 'text-navy'"
             >
-              {{ n.days_before === 0 ? 'Hari ini' : `H-${n.days_before}` }}
+              {{ n.days_before === 0 ? 'Dina kiye' : `H-${n.days_before}` }}
             </span>
             <RouterLink :to="n.href" class="link min-w-0 flex-1 text-sm">{{ n.title }}</RouterLink>
             <span class="num hidden shrink-0 text-[11px] text-muted xl:inline">{{ formatDateId(n.due_date) }}</span>

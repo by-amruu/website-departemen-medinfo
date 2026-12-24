@@ -96,11 +96,11 @@ function startEdit(member: BemMember) {
 async function submit() {
   if (saving.value) return
   if (!form.full_name.trim()) {
-    toastError('Nama lengkap wajib diisi.')
+    toastError('Jenenge durung diisi lho.')
     return
   }
   if (!form.position) {
-    toastError('Jabatan wajib dipilih.')
+    toastError('Jabatan-e durung dipilih.')
     return
   }
   saving.value = true
@@ -114,7 +114,7 @@ async function submit() {
         birth_day: form.birth_day,
         birth_month: form.birth_month,
       })
-      toastSuccess('Data anggota BEM diperbarui.')
+      toastSuccess('Datane wis diowahi.')
     } else {
       const created = await createBemMember({
         full_name: form.full_name,
@@ -122,7 +122,7 @@ async function submit() {
         birth_day: form.birth_day,
         birth_month: form.birth_month,
       })
-      toastSuccess(`Anggota ${created.full_name} ditambahkan.`)
+      toastSuccess(`${created.full_name} wis ditambahi.`)
     }
     dialogOpen.value = false
     resetForm()
@@ -136,12 +136,12 @@ async function submit() {
 
 function removeMember(member: BemMember) {
   toastConfirm({
-    title: 'Hapus anggota BEM?',
-    message: `Data "${member.full_name}" akan dihapus dari katalog ulang tahun.`,
+    title: 'Hapus anggota kiye?',
+    message: `Data "${member.full_name}" arep dicabut sekang katalog ultah.`,
     onConfirm: async () => {
       await deleteBemMember(member.id)
       await load()
-      toastSuccess(`Anggota ${member.full_name} dihapus.`)
+      toastSuccess(`${member.full_name} wis dihapus.`)
     },
   })
 }
@@ -155,11 +155,12 @@ onMounted(load)
   <div class="space-y-8">
     <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="eyebrow">Katalog BEM</p>
+        <p class="eyebrow">Jenenge kanca-kanca</p>
         <h1 class="page-title mt-2">Anggota BEM</h1>
         <p class="lede mt-2">
-          Data untuk pengingat ulang tahun &amp; desain ucapan. Cukup nama lengkap, tanggal dan bulan lahir, serta
-          jabatan — urutan ke-berapa dihitung otomatis dari ulang tahun yang paling dekat.
+          Kene panggone nyimpen jeneng kanca-kanca BEM ben gampang ngelingna ultah lan nyiapna desain
+          ucapan. Cukup jeneng lengkap, jabatan, tanggal lan wulan lahir — urutane diitung dhewek sekang
+          ultah sing paling cedhak.
         </p>
       </div>
       <button v-if="auth.admin" type="button" class="btn btn-primary" @click="openCreate">
@@ -172,11 +173,11 @@ onMounted(load)
     <section data-reveal class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 class="section-title">Daftar anggota BEM</h2>
-        <span class="num text-[11px] text-muted">{{ members.length }} anggota · diurutkan dari ulang tahun terdekat</span>
+        <span class="num text-[11px] text-muted">{{ members.length }} wong · urut sekang ultah sing paling cedhak</span>
       </div>
 
-      <p v-if="loading" class="eyebrow mt-4">Memuat...</p>
-      <p v-else-if="ranked.length === 0" class="mt-4 text-sm text-muted">Belum ada data anggota BEM.</p>
+      <p v-if="loading" class="eyebrow mt-4">Sabar, lagi dimuat...</p>
+      <p v-else-if="ranked.length === 0" class="mt-4 text-sm text-muted">Urung ana data anggota BEM.</p>
       <div v-else class="mt-4 overflow-x-auto">
         <table class="data-table">
           <thead>
@@ -212,20 +213,20 @@ onMounted(load)
 
     <AppDialog
       v-model:open="dialogOpen"
-      eyebrow="Katalog BEM"
+      eyebrow="Jenenge kanca-kanca"
       :title="dialogTitle"
       :icon="editingId ? '✎' : '+'"
       :description="
         editingId
-          ? 'Perbarui data anggota. Urutan ulang tahun dihitung ulang otomatis.'
-          : 'Cukup nama lengkap, pilih jabatan, tanggal dan bulan lahir. Tahun lahir tidak diperlukan.'
+          ? 'Owahi datane ning kene. Urutan ultah-e bakal diitung maning dhewek.'
+          : 'Isi jeneng lengkap, jabatan, tanggal lan wulan lahir bae. Taun lahir ora usah nganggo.'
       "
     >
       <form class="space-y-5" @submit.prevent="submit">
         <div class="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
           <label class="col-span-2 sm:col-span-4">
             <span class="field-label">Nama lengkap</span>
-            <input v-model="form.full_name" required placeholder="Nama lengkap" class="input" />
+            <input v-model="form.full_name" required placeholder="Jenenge sapa?" class="input" />
           </label>
           <label class="col-span-2">
             <span class="field-label">Jabatan</span>
@@ -247,11 +248,11 @@ onMounted(load)
             </select>
           </label>
         </div>
-        <p class="text-xs text-muted">Tanggal 29 Februari tetap didukung.</p>
+        <p class="text-xs text-muted">Tanggal 29 Februari ya aman, tetep bisa kok.</p>
         <div class="flex gap-2 pt-1">
           <button type="button" class="btn btn-quiet flex-1" @click="dialogOpen = false">Batal</button>
           <button type="submit" class="btn btn-primary flex-1" :disabled="saving">
-            {{ saving ? 'Menyimpan...' : editingId ? 'Simpan perubahan' : 'Tambah anggota' }}
+            {{ saving ? 'Lagi disimpen...' : editingId ? 'Simpen owahan-e' : 'Tambah bae' }}
           </button>
         </div>
       </form>

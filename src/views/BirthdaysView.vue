@@ -23,9 +23,9 @@ const listRef = ref<HTMLElement | null>(null)
 const ranked = computed(() => rankBemBirthdays(members.value, today))
 
 function countdownLabel(daysUntil: number): string {
-  if (daysUntil === 0) return 'Hari ini!'
-  if (daysUntil === 1) return 'Besok'
-  return `${daysUntil} hari lagi`
+  if (daysUntil === 0) return 'Dina kiye!'
+  if (daysUntil === 1) return 'Sesuk'
+  return `${daysUntil} dina maning`
 }
 
 async function load() {
@@ -48,8 +48,8 @@ async function toggleDesignDone(item: RankedBirthday) {
     await updateBemMember(item.member.id, { design_done_year: nextYear })
     toastSuccess(
       item.design_done
-        ? `Tanda desain selesai ${item.member.full_name} dibatalkan.`
-        : `Desain ucapan ${item.member.full_name} ditandai selesai untuk ${currentYear}.`,
+        ? `Tanda rampunge desain ${item.member.full_name} wis dibatalna.`
+        : `Desain ucapan ${item.member.full_name} wis ditandai rampung kanggo ${currentYear}.`,
     )
     await load()
   } catch (e) {
@@ -71,11 +71,11 @@ onMounted(load)
         <p class="eyebrow">BEM · {{ currentYear }}</p>
         <h1 class="page-title mt-2">Ulang Tahun Anggota BEM</h1>
         <p class="lede mt-2">
-          Urutan dihitung otomatis dari ulang tahun yang paling dekat dengan hari ini.
+          Urutane diitung dhewek sekang ultah sing paling cedhak karo dina kiye. Sing dina kiye ya paling ndhisit.
         </p>
       </div>
       <RouterLink v-if="auth.admin" to="/anggota" class="btn btn-quiet btn-sm">
-        Kelola Anggota BEM
+        Ubah data anggota
       </RouterLink>
     </div>
 
@@ -83,13 +83,13 @@ onMounted(load)
 
     <section data-reveal class="ledger pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="section-title">Daftar ulang tahun</h2>
-        <span class="num text-[11px] text-muted">{{ ranked.length }} anggota</span>
+        <h2 class="section-title">Ultah kanca-kanca</h2>
+        <span class="num text-[11px] text-muted">{{ ranked.length }} wong</span>
       </div>
 
-      <p v-if="loading" class="eyebrow mt-4">Memuat...</p>
+      <p v-if="loading" class="eyebrow mt-4">Sabar, lagi dimuat...</p>
       <p v-else-if="ranked.length === 0" class="mt-4 text-sm text-muted">
-        Belum ada data anggota BEM. Tambahkan lewat halaman
+        Urung ana data ultah kanca BEM. Tambahna disit ning halaman
         <RouterLink v-if="auth.admin" to="/anggota" class="link">Anggota BEM</RouterLink>.
       </p>
       <ol v-else ref="listRef" class="mt-4">
@@ -115,7 +115,7 @@ onMounted(load)
               </div>
               <div class="eyebrow mt-1">
                 {{ bemPositionLabel(item.member.position) }}
-                <template v-if="item.design_done"> · Desain {{ currentYear }} selesai</template>
+                <template v-if="item.design_done"> · Desain {{ currentYear }} wis rampung</template>
               </div>
             </div>
           </div>
@@ -145,10 +145,10 @@ onMounted(load)
             >
               {{
                 busyId === item.member.id
-                  ? 'Memproses...'
+                  ? 'Lagi diproses...'
                   : item.design_done
-                    ? 'Batalkan tanda'
-                    : 'Tandai desain selesai'
+                    ? 'Batalna bae'
+                    : 'Wis rampung, tandai'
               }}
             </button>
           </div>

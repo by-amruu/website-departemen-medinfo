@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, computed, reactive, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import gsap from 'gsap'
@@ -180,17 +180,17 @@ function saveProject() {
       progress: Number(projectForm.progress),
     })
     await load()
-  }, 'Proker diperbarui.')
+  }, 'Prokere wis diowahi.')
 }
 
 function removeProject() {
   toastConfirm({
-    title: 'Hapus proker?',
-    message: 'Proker beserta semua tugas dan riwayatnya akan dihapus.',
+    title: 'Hapus proker kiye?',
+    message: 'Prokere karo tugas lan riwayate bakal melu ilang kabeh ya.',
     onConfirm: async () => {
       await deleteProject(projectId.value)
       await router.push('/proker')
-      toastSuccess('Proker dihapus.')
+      toastSuccess('Prokere wis dihapus.')
     },
   })
 }
@@ -207,7 +207,7 @@ function addTask() {
     taskForm.assignee_name = ''
     taskForm.due_date = ''
     await load()
-  }, 'Tugas ditambahkan.')
+  }, 'Tugase wis ditambahi.')
 }
 
 function saveTask(task: ProjectTask) {
@@ -226,25 +226,25 @@ function saveTask(task: ProjectTask) {
       await updateTask(task.id, { status: edit.status, notes: edit.notes || null })
     }
     await load()
-  }, 'Tugas diperbarui.')
+  }, 'Tugase wis diowahi.')
 }
 
 function completeTask(task: ProjectTask) {
   return run(async () => {
-    if (!canTransitionTask(task.status, 'SELESAI')) throw new Error('Status tugas tidak dapat langsung diselesaikan')
+    if (!canTransitionTask(task.status, 'SELESAI')) throw new Error('Tugase ora bisa langsung dirampungna, status-e kudu diganti disit.')
     await updateTask(task.id, { status: 'SELESAI' })
     await load()
-  }, 'Tugas diselesaikan.')
+  }, 'Tugase wis rampung.')
 }
 
 function removeTask(id: string) {
   toastConfirm({
-    title: 'Hapus tugas?',
-    message: 'Tugas ini akan dihapus dari proker.',
+    title: 'Hapus tugas kiye?',
+    message: 'Tugas kiye arep dicabut sekang prokere.',
     onConfirm: async () => {
       await deleteTask(id)
       await load()
-      toastSuccess('Tugas dihapus.')
+      toastSuccess('Tugase wis dihapus.')
     },
   })
 }
@@ -256,7 +256,7 @@ function addUpdate() {
     updateForm.content = ''
     updateForm.progress = ''
     await load()
-  }, 'Update progres ditambahkan.')
+  }, 'Update-e wis dicathet.')
 }
 
 // Bar progres di kepala proker: tumbuh dari posisi sebelumnya menuju progres terbaru.
@@ -299,14 +299,14 @@ onBeforeUnmount(() => {
 <template>
   <div ref="rootRef" class="space-y-8">
     <div data-reveal class="flex flex-wrap items-center justify-between gap-3">
-      <RouterLink to="/proker" class="eyebrow transition-colors hover:text-navy">← Daftar proker</RouterLink>
+      <RouterLink to="/proker" class="eyebrow transition-colors hover:text-navy">← Balik nang daftar proker</RouterLink>
       <button v-if="auth.admin" type="button" class="btn btn-danger btn-sm" @click="removeProject">
         Hapus proker
       </button>
     </div>
 
     <p v-if="error" class="notice-error">{{ error }}</p>
-    <p v-if="loading" class="eyebrow">Memuat...</p>
+    <p v-if="loading" class="eyebrow">Sabar, lagi dimuat...</p>
 
     <template v-else-if="project">
       <!-- Kepala proker -->
@@ -326,7 +326,7 @@ onBeforeUnmount(() => {
 
         <dl class="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-rule py-4 sm:grid-cols-4">
           <div>
-            <dt class="eyebrow">Penanggung jawab</dt>
+            <dt class="eyebrow">Sing tanggung jawab</dt>
             <dd class="mt-1 text-sm font-medium">{{ project.owner_name || '—' }}</dd>
           </div>
           <div>
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
             <dd class="num mt-1 text-xs">{{ project.start_date ? formatDateId(project.start_date) : '—' }}</dd>
           </div>
           <div>
-            <dt class="eyebrow">Tenggat</dt>
+            <dt class="eyebrow">Tenggate</dt>
             <dd class="num mt-1 text-xs">{{ project.end_date ? formatDateId(project.end_date) : '—' }}</dd>
           </div>
           <div>
@@ -352,7 +352,7 @@ onBeforeUnmount(() => {
         </div>
 
         <p v-if="!auth.admin" class="max-w-3xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
-          {{ project.description || 'Tidak ada deskripsi.' }}
+          {{ project.description || 'Deskripsine urung ana.' }}
         </p>
       </header>
 
@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
           </label>
           <label class="sm:col-span-2 lg:col-span-12">
             <span class="field-label">Deskripsi</span>
-            <textarea v-model="projectForm.description" rows="3" placeholder="Deskripsi proker" class="input"></textarea>
+            <textarea v-model="projectForm.description" rows="3" placeholder="Ceritakna prokere kaya ngapa" class="input"></textarea>
           </label>
           <label class="lg:col-span-2">
             <span class="field-label">Tipe</span>
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
           </label>
           <label class="lg:col-span-5">
             <span class="field-label">PIC</span>
-            <input v-model="projectForm.owner_name" placeholder="Ketik nama orang" class="input" />
+            <input v-model="projectForm.owner_name" placeholder="Tulis jenenge nang kene" class="input" />
           </label>
           <label class="lg:col-span-3">
             <span class="field-label">Mulai</span>
@@ -413,13 +413,13 @@ onBeforeUnmount(() => {
       <section data-appear class="ledger pt-4">
         <div class="flex items-baseline justify-between gap-4">
           <div>
-            <p class="eyebrow">Pekerjaan</p>
+            <p class="eyebrow">Gaweane</p>
             <h2 class="section-title mt-1">Tugas</h2>
           </div>
           <span class="num text-[11px] text-muted">{{ tasks.length }} tugas</span>
         </div>
 
-        <p v-if="tasks.length === 0" class="mt-4 text-sm text-muted">Belum ada tugas.</p>
+        <p v-if="tasks.length === 0" class="mt-4 text-sm text-muted">Tugas-e urung ana.</p>
 
         <template v-else>
           <!-- Kepala kolom (admin) -->
@@ -430,8 +430,8 @@ onBeforeUnmount(() => {
             <span></span>
             <div class="grid grid-cols-12 gap-x-5">
               <span class="eyebrow col-span-5">Judul tugas</span>
-              <span class="eyebrow col-span-3">Penanggung jawab</span>
-              <span class="eyebrow col-span-2">Jatuh tempo</span>
+              <span class="eyebrow col-span-3">Sing tanggung jawab</span>
+              <span class="eyebrow col-span-2">Tenggate</span>
               <span class="eyebrow col-span-2">Status</span>
             </div>
           </div>
@@ -455,14 +455,14 @@ onBeforeUnmount(() => {
                   />
                   <input
                     v-model="editTask(task.id).assignee_name"
-                    aria-label="Penanggung jawab"
-                    placeholder="Penanggung jawab"
+                    aria-label="Sing tanggung jawab"
+                    placeholder="Jenenge sapa?"
                     class="input sm:col-span-3"
                   />
                   <input
                     v-model="editTask(task.id).due_date"
                     type="date"
-                    aria-label="Jatuh tempo"
+                    aria-label="Tenggate"
                     class="input sm:col-span-2"
                   />
                   <select v-model="editTask(task.id).status" aria-label="Status" class="input sm:col-span-2">
@@ -473,7 +473,7 @@ onBeforeUnmount(() => {
                   <input
                     v-model="editTask(task.id).notes"
                     aria-label="Catatan tugas"
-                    placeholder="Catatan tugas (opsional)"
+                    placeholder="Catetan (nek ana bae)"
                     class="input min-w-40 flex-1"
                   />
                   <button type="button" class="btn btn-primary btn-sm" @click="saveTask(task)">Simpan</button>
@@ -483,12 +483,12 @@ onBeforeUnmount(() => {
                     class="btn btn-outline btn-sm"
                     @click="completeTask(task)"
                   >
-                    Selesaikan
+                    Rampungna bae
                   </button>
                   <button type="button" class="btn btn-danger btn-sm" @click="removeTask(task.id)">Hapus</button>
                 </div>
                 <p v-if="isTaskOverdue(task.due_date, today, task.status)" class="eyebrow eyebrow-alert">
-                  Terlambat
+                  Wis klewat tenggate!
                 </p>
               </div>
 
@@ -497,7 +497,7 @@ onBeforeUnmount(() => {
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <span class="font-medium">{{ task.title }}</span>
                   <span v-if="isTaskOverdue(task.due_date, today, task.status)" class="eyebrow eyebrow-alert">
-                    Terlambat
+                    Wis klewat tenggate!
                   </span>
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
@@ -505,8 +505,8 @@ onBeforeUnmount(() => {
                     <span class="mark" :class="taskTone(task.status)" aria-hidden="true"></span>
                     {{ TASK_STATUS_LABEL[task.status] }}
                   </span>
-                  <span>Penanggung jawab: {{ task.assignee_name || '—' }}</span>
-                  <span v-if="task.due_date" class="num">Jatuh tempo {{ formatDateId(task.due_date) }}</span>
+                  <span>Sing nggarap: {{ task.assignee_name || '—' }}</span>
+                  <span v-if="task.due_date" class="num">Tenggate {{ formatDateId(task.due_date) }}</span>
                   <span v-if="task.notes">{{ task.notes }}</span>
                 </div>
               </div>
@@ -516,18 +516,18 @@ onBeforeUnmount(() => {
 
         <!-- Tambah tugas (admin) -->
         <form v-if="auth.admin" class="mt-5 border-t border-rule pt-4" @submit.prevent="addTask">
-          <p class="eyebrow mb-3">Tambah tugas baru</p>
+          <p class="eyebrow mb-3">Tugase apa maning?</p>
           <div class="grid items-end gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-12">
             <label class="sm:col-span-2 lg:col-span-4">
               <span class="field-label">Judul tugas</span>
               <input v-model="taskForm.title" required placeholder="mis. Desain feed" class="input" />
             </label>
             <label class="lg:col-span-3">
-              <span class="field-label">Penanggung jawab</span>
-              <input v-model="taskForm.assignee_name" placeholder="Ketik nama orang" class="input" />
+              <span class="field-label">Sing tanggung jawab</span>
+              <input v-model="taskForm.assignee_name" placeholder="Tulis jenenge nang kene" class="input" />
             </label>
             <label class="lg:col-span-2">
-              <span class="field-label">Jatuh tempo</span>
+              <span class="field-label">Tenggate</span>
               <input v-model="taskForm.due_date" type="date" class="input" />
             </label>
             <div class="lg:col-span-3">
@@ -541,10 +541,10 @@ onBeforeUnmount(() => {
       <section data-appear class="ledger pt-4">
         <div class="flex items-baseline justify-between gap-4">
           <div>
-            <p class="eyebrow">Catatan</p>
-            <h2 class="section-title mt-1">Riwayat update progres</h2>
+            <p class="eyebrow">Catetane</p>
+            <h2 class="section-title mt-1">Ceritane progres</h2>
           </div>
-          <span class="num text-[11px] text-muted">{{ updates.length }} update</span>
+          <span class="num text-[11px] text-muted">{{ updates.length }} catetan</span>
         </div>
 
         <form
@@ -553,23 +553,23 @@ onBeforeUnmount(() => {
           @submit.prevent="addUpdate"
         >
           <label class="min-w-60 flex-1">
-            <span class="field-label">Update progres</span>
+            <span class="field-label">Tulis update</span>
             <textarea
               v-model="updateForm.content"
               required
               rows="2"
-              placeholder="Tulis update progres..."
+              placeholder="Dina kiye wis ngapa bae? Tulis nang kene..."
               class="input"
             ></textarea>
           </label>
           <label class="w-28">
-            <span class="field-label">Progres baru (%)</span>
+            <span class="field-label">Progres anyar (%)</span>
             <input v-model="updateForm.progress" type="number" min="0" max="100" class="input" />
           </label>
-          <button type="submit" class="btn btn-primary">Tambah update</button>
+          <button type="submit" class="btn btn-primary">Cathet bae</button>
         </form>
 
-        <p v-if="updates.length === 0" class="mt-4 text-sm text-muted">Belum ada update.</p>
+        <p v-if="updates.length === 0" class="mt-4 text-sm text-muted">Urung ana catetan update.</p>
         <ul v-else ref="updatesRef" class="mt-2">
           <li
             v-for="u in updates"

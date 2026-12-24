@@ -9,7 +9,7 @@ function unwrap<T>(result: { data: T | null; error: { message: string } | null }
 
 async function currentUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser()
-  if (error || !data.user) throw new Error('Sesi tidak valid')
+  if (error || !data.user) throw new Error('Sesine wis ora berlaku. Mlebu maning bae ya.')
   return data.user.id
 }
 
