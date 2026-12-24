@@ -76,11 +76,43 @@ export const useAuthStore = defineStore('auth', () => {
     profile.value = null
   }
 
+  let authSubscription: { unsubscribe: () => void } | null = null
+
+  /**
+   * Sinkronkan state login antar tab: bila sesi berakhir/di-logout di tab lain,
+   * profil di memori ikut dikosongkan agar form khusus admin tidak lagi tampil.
+   */
+  function startAuthListener() {
+    if (authSubscription) return
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !session)) {
+        profile.value = null
+      }
+    })
+    authSubscription = data.subscription
+  }
+
+  function stopAuthListener() {
+    authSubscription?.unsubscribe()
+    authSubscription = null
+  }
+
   function translateAuthError(msg: string): string {
     if (/invalid login credentials/i.test(msg)) return 'Email atau kata sandi salah.'
     if (/email not confirmed/i.test(msg)) return 'Email belum dikonfirmasi.'
     return msg
   }
 
-  return { profile, loading, initialized, admin, isAuthenticated, loadSession, signIn, signOut }
+  return {
+    profile,
+    loading,
+    initialized,
+    admin,
+    isAuthenticated,
+    loadSession,
+    signIn,
+    signOut,
+    startAuthListener,
+    stopAuthListener,
+  }
 })

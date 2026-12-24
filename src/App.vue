@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { onMounted, onUnmounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { ROLE_LABEL } from '@/lib/labels'
@@ -12,12 +12,25 @@ const route = useRoute()
 const router = useRouter()
 
 onMounted(async () => {
+  auth.startAuthListener()
   try {
     await auth.loadSession()
   } catch {
     // Sesi nonaktif / gagal dimuat: router guard akan mengarahkan ke login.
   }
 })
+
+onUnmounted(() => auth.stopAuthListener())
+
+// Bila sesi berakhir (mis. logout di tab lain), arahkan ke halaman login.
+watch(
+  () => auth.profile,
+  (profile) => {
+    if (!profile && auth.initialized && !route.meta.public) {
+      void router.push('/login')
+    }
+  },
+)
 
 const isLogin = computed(() => route.name === 'login')
 const nav = computed(() => {
